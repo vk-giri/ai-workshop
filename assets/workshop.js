@@ -61,7 +61,7 @@
     });
   });
 
-  // Blurred text that un-blurs on click (ask the audience first, then reveal).
+  // Blurred text that un-blurs on click (think first, then reveal).
   document.querySelectorAll(".reveal").forEach((el) => {
     el.addEventListener("click", () => el.classList.toggle("revealed"));
   });

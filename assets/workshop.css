@@ -1,4 +1,4 @@
-/* Shared styles for the AI workshop. Built for screen-sharing on Zoom:
+/* Shared styles for the AI workshop. Built for screen-sharing:
    big type, high contrast, one idea per screen. */
 
 :root {
@@ -149,7 +149,7 @@ input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--ac
 label.check { display: inline-flex; gap: 8px; align-items: center; margin-right: 18px; font-size: 0.9rem; cursor: pointer; }
 label.check input { width: 20px; height: 20px; }
 
-/* ---------- Audience prompts and deep dives ---------- */
+/* ---------- Question prompts and deep dives ---------- */
 .prompt {
   margin: 18px 0; padding: 12px 18px; font-size: 1.05rem;
   background: rgba(251, 191, 36, 0.08); border: 1px dashed rgba(251, 191, 36, 0.55); border-radius: 12px;
