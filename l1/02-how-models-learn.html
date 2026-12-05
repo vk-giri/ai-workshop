@@ -396,6 +396,24 @@ BACKWARD:  blame  ←  layer 1  ←  layer 2  ←  layer 3  ←  "should be cat"
   </details>
 </section>
 
+<!-- ============================================================ 13b. CELSIUS BY HAND -->
+<section class="scene" data-title="A tiny worked example">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>A tiny worked example: Celsius → Fahrenheit</h2>
+  <p class="lead">Teach a model to convert <b>Celsius to Fahrenheit</b>, without telling it the formula. The model is <span class="mono">F = w × C</span>, with a single weight <b>w</b>. Start with a random weight: <b>w = 0.5</b>.</p>
+  <table class="t big-table">
+    <tr><th>Round</th><th>Example</th><th>Guess</th><th>Right answer</th><th>Wrong by</th><th>Nudge</th></tr>
+    <tr><td class="num">1</td><td class="num">10°C</td><td class="num">5</td><td class="num">50</td><td class="c-bad">far too low</td><td>raise w a lot → 1.2</td></tr>
+    <tr><td class="num">2</td><td class="num">20°C</td><td class="num">24</td><td class="num">68</td><td class="c-bad">still too low</td><td>raise w → 1.6</td></tr>
+    <tr><td class="num">3</td><td class="num">30°C</td><td class="num">48</td><td class="num">86</td><td class="c-bad">too low</td><td>raise w → 1.9</td></tr>
+    <tr><td class="num">…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    <tr><td class="num">500</td><td></td><td></td><td></td><td class="c-good">tiny</td><td>w settles near the best fit</td></tr>
+  </table>
+  <div class="callout good">Nobody told it the formula. It found a good weight just by <b>guessing, measuring and nudging</b>.</div>
+  <div class="callout"><b>Bonus:</b> the real formula is <span class="mono">F = 1.8 × C + 32</span>. Our one-knob model can never be perfect, because it has <b>no knob for the "+32"</b>. The best it can do is a compromise. A model's <b>structure</b> limits what it can learn.</div>
+  <p class="small muted">These numbers are a rough illustration. The next scene calculates the real nudges live.</p>
+</section>
+
 <!-- ============================================================ 14. CELSIUS DEMO -->
 <section class="scene" data-title="Demo — learning Celsius to Fahrenheit">
   <p class="kicker c-llm">Part 3 · Training · live demo</p>
@@ -509,6 +527,7 @@ BACKWARD:  blame  ←  layer 1  ←  layer 2  ←  layer 3  ←  "should be cat"
       <h3>Our one-knob Celsius model</h3>
       <table class="t small" id="uf-table"></table>
       <p class="small">The real formula needs two knobs: the 1.8 and the +32. This model has no knob for the +32, so however long it trains, its errors never shrink.</p>
+      <p class="small muted">Train it on a wider range, 0–100°C, and the best compromise shifts to w ≈ 2.3, with errors of −32 at 0°C, −27 at 10°C, −17 at 30°C and +18 at 100°C. Different examples, same problem: no setting of one knob gets them all right.</p>
     </div>
   </div>
   <table class="t" style="margin-top:20px">
@@ -564,7 +583,7 @@ BACKWARD:  blame  ←  layer 1  ←  layer 2  ←  layer 3  ←  "should be cat"
     <div class="card flip"><div class="myth">❌ "Training happens every time you use it."</div><div class="fact">✅ Training happens once, upfront, and it's expensive. Using a trained model is called <b>inference</b>, and its weights stay fixed. When you chat with an LLM, it isn't learning from you in that moment.</div><div class="hint">click to bust</div></div>
     <div class="card flip"><div class="myth">❌ "Higher accuracy is always better."</div><div class="fact">✅ 99% on training data might just mean it memorised the examples. Only the score on unseen test data counts.</div><div class="hint">click to bust</div></div>
     <div class="card flip"><div class="myth">❌ "Humans programmed what each neuron does."</div><div class="fact">✅ Humans build the empty structure (how many layers and neurons) and fill it with random numbers. Training then sets every weight. What each neuron ends up detecting, like edges, ears or whiskers, is discovered, not designed.</div><div class="hint">click to bust</div></div>
-    <div class="card flip"><div class="myth">❌ "If a model is bad, you fix it by tuning the weights."</div><div class="fact">✅ Humans never tune the weights: training already does that, millions of times. You change what training works <i>with</i>. Overfitting: more data, a simpler model, or stop earlier. Underfitting: a bigger model, better inputs, or train longer.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "If a model is bad, you fix it by tuning the weights."</div><div class="fact">✅ Humans never tune the weights: training already does that, millions of times. You change what training works <i>with</i>. Overfitting: more data, a simpler model, or stop earlier. Underfitting: a bigger model, better inputs, or train longer. ("Fine-tuning" means something specific and different: training an already-trained model a bit more on new data. That's in L2.)</div><div class="hint">click to bust</div></div>
   </div>
 </section>
 

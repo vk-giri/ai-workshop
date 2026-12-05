@@ -156,6 +156,13 @@
     <div class="card llm"><h3>The actual person</h3>Everything about them, once you start talking<p class="small muted">= the <b>value</b> (the meaning)</p></div>
   </div>
   <div class="callout">You <b>match</b> on headlines, but what you <b>get</b> is the whole person. A short headline is good for matching; the full person holds much more. Words work the same way: the name tag helps others <b>find</b> you, and the meaning is what you <b>give</b> once they have.</div>
+  <p class="lead" style="margin-top:22px">Or think of a library:</p>
+  <div class="grid3">
+    <div class="card llm"><h3>Your search request</h3>"A noun that can be tired"<p class="small muted">= the <b>query</b></p></div>
+    <div class="card llm"><h3>The label on each book's spine</h3>"animal", "street", "the"…<p class="small muted">= the <b>key</b></p></div>
+    <div class="card llm"><h3>What's inside the book</h3>The information you actually read<p class="small muted">= the <b>value</b></p></div>
+  </div>
+  <div class="callout">You check every spine label. "Animal" matches well, "street" a little, and "the" not at all. Then you read mostly from the best-matching books.</div>
 </section>
 
 <!-- ============================================================ 8. SUMMARY -->
@@ -170,6 +177,29 @@
     <tr><td class="num">4</td><td>Share out 100% of attention, more for better matches</td><td><b>Softmax</b></td></tr>
     <tr><td class="num">5</td><td>Borrow meaning from each word, by its share</td><td><b>Value</b> (the weighted mix)</td></tr>
   </table>
+  <div class="grid2" style="margin-top:20px">
+    <div>
+      <p><b>In three words: match, squash, mix.</b></p>
+      <div class="flow">1. MATCH:  compare "it"'s query with
+          every word's key → a score each
+2. SQUASH: turn the scores into
+          percentages adding to 100%
+3. MIX:    blend every word's value,
+          using those percentages</div>
+    </div>
+    <div>
+      <p><b>Softmax with more words</b> (step 2):</p>
+      <table class="t">
+        <tr><th>Word</th><th>Match score</th><th>After softmax</th></tr>
+        <tr><td>animal</td><td class="num">4.0</td><td class="num">72%</td></tr>
+        <tr><td>tired</td><td class="num">2.5</td><td class="num">16%</td></tr>
+        <tr><td>street</td><td class="num">1.5</td><td class="num">6%</td></tr>
+        <tr><td>cross</td><td class="num">1.0</td><td class="num">4%</td></tr>
+        <tr><td>the</td><td class="num">0.5</td><td class="num">2%</td></tr>
+      </table>
+      <p class="small muted">A bigger score means a bigger share, and the shares always total 100%.</p>
+    </div>
+  </div>
   <div class="grid2" style="margin-top:20px">
     <div class="callout good"><b>Who writes the name tags and notes?</b> Nobody, by hand. They're made from <b>weights</b>, the knobs from Topic 2. Training nudges those knobs until the matches turn out useful for predicting the next word. "Pronouns look for nouns" is <b>discovered, not programmed</b>, like the edge detectors in Topic 1.</div>
     <div class="callout"><b>Every word does this at the same time.</b> We only followed "it", but "tired", "animal" and "street" are all writing their own notes and checking everyone else's tags simultaneously. That's why it's fast.</div>
