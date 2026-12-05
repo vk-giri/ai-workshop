@@ -1,0 +1,106 @@
+/* Styles specific to Topic 3. */
+
+.center { text-align: center; }
+.big-table { font-size: 1.05rem; }
+
+/* Title: the six parts */
+.parts {
+  list-style: none; padding: 0; margin: 12px 0 0; counter-reset: part;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+}
+.parts li {
+  counter-increment: part; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 16px;
+}
+.parts li::before {
+  content: "Part " counter(part); display: block; margin-bottom: 4px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+}
+.parts li span { display: block; color: var(--muted); font-size: 0.85rem; }
+
+/* Sentences */
+.sentence { font-size: 1.35rem; line-height: 1.6; margin: 0; }
+.sentence .it, .it { color: var(--llm); }
+.sentence-card { display: flex; align-items: center; }
+.demo-sentence { margin-bottom: 14px; }
+.btn-row.inline { display: inline-flex; margin: 0 0 0 6px; vertical-align: middle; gap: 6px; }
+
+/* Old way: reading through a straw */
+.straw { font-size: 1.5rem; line-height: 1.8; min-height: 2.4em; }
+.straw span { display: inline-block; margin-right: 0.35em; transition: opacity 0.3s, color 0.3s; }
+.straw span.now { color: var(--llm); font-weight: 800; }
+
+/* Attention heatmap */
+.heat { font-size: 1.4rem; line-height: 2.1; }
+.heat span { display: inline-block; padding: 0 6px; margin: 2px 2px; border-radius: 8px; transition: background 0.3s; }
+.heat span.it { color: #0b0e1c; background: var(--llm); font-weight: 800; }
+.bars .bar-row { display: grid; grid-template-columns: 7em 1fr 3.5em; gap: 10px; align-items: center; margin-bottom: 8px; }
+.bars .bar-row b { font-weight: 700; }
+.bars .track { height: 18px; background: #0a0d18; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.bars .track > div { height: 100%; background: var(--dl); transition: width 0.4s; }
+.bars .pct { font-family: ui-monospace, Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* "You already do this" step cards */
+.step-card { position: relative; padding-top: 44px; }
+.badge {
+  position: absolute; top: 12px; left: 18px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--llm); color: #0b0e1c; font-weight: 800; display: grid; place-items: center; font-size: 0.8rem;
+}
+
+/* Query / key / value demo */
+.qkv-split { grid-template-columns: 1.25fr 0.75fr; }
+table.qkv { font-size: 0.85rem; }
+table.qkv td, table.qkv th { padding: 7px 10px; text-align: center; }
+table.qkv td:first-child, table.qkv th:first-child { text-align: left; }
+table.qkv .note-row td { background: rgba(251, 191, 36, 0.1); }
+table.qkv .win td { background: rgba(52, 211, 153, 0.12); }
+table.qkv .hidden { visibility: hidden; }
+table.qkv .calc { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; color: var(--muted); }
+table.qkv .share { min-width: 140px; }
+.share-bar { display: flex; align-items: center; gap: 8px; }
+.share-bar .track { flex: 1; height: 14px; background: #0a0d18; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.share-bar .track > div { height: 100%; background: var(--dl); }
+.share-bar span { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; min-width: 3.4em; text-align: right; }
+.qkv-result { margin-top: 12px; min-height: 3.2em; font-size: 1rem; }
+#qkv-text p { margin: 0 0 10px; }
+
+/* Attention heads: arcs over a sentence */
+.arcs { position: relative; padding-top: 150px; }
+.arcs svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.arcs .sentence span { display: inline-block; margin-right: 0.35em; }
+.btn.head.h1 { border-color: var(--llm); }
+.btn.head.h2 { border-color: var(--ml); }
+.btn.head.h3 { border-color: var(--dl); }
+
+/* Layers */
+.layer-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.layer-step { display: block; padding: 12px 16px; margin-bottom: 10px; border-radius: 12px; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.45); }
+.layer-step b { display: block; font-size: 1.1rem; }
+.layer-step span { color: var(--muted); font-size: 0.9rem; }
+
+/* Positional encoding chips */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; min-height: 2.4em; }
+.chip { padding: 4px 12px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-family: ui-monospace, Menlo, monospace; }
+.chip sup { color: var(--dl); font-weight: 800; margin-left: 2px; }
+.verdict { font-size: 1.1rem; font-weight: 700; margin-top: 12px; padding: 12px 16px; border-radius: 12px; }
+.verdict.bad { background: rgba(248, 113, 113, 0.12); color: var(--bad); }
+.verdict.ok { background: rgba(74, 222, 128, 0.1); color: var(--good); }
+
+/* No-peeking mask grid */
+table.mask { border-collapse: separate; border-spacing: 4px; font-size: 0.8rem; }
+table.mask th { font-weight: 600; color: var(--muted); padding: 2px 6px; }
+table.mask th.col { writing-mode: vertical-rl; transform: rotate(180deg); height: 70px; text-align: left; }
+table.mask th.row { text-align: right; cursor: pointer; border-radius: 6px; }
+table.mask th.row:hover, table.mask th.row.sel { color: var(--llm); }
+table.mask td { width: 34px; height: 30px; border-radius: 6px; background: #0a0d18; border: 1px solid var(--line); text-align: center; }
+table.mask td.ok { background: rgba(52, 211, 153, 0.25); border-color: rgba(52, 211, 153, 0.6); }
+table.mask td.no { color: var(--bad); }
+table.mask tr.sel td.ok { background: var(--dl); }
+table.mask tr.dim td { opacity: 0.35; }
+
+/* Cost grids */
+.grids { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: end; }
+.sq-grid { display: grid; gap: 2px; margin: 0 auto; }
+.sq-grid div { aspect-ratio: 1; background: var(--bad); opacity: 0.75; border-radius: 1px; }
+.score { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }

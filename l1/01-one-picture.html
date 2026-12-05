@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 · Topic 1 — AI, ML, Deep Learning & LLMs: How They Fit Together</title>
+<link rel="stylesheet" href="../assets/workshop.css">
+<link rel="stylesheet" href="01-one-picture.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="home" href="../index.html">◆ AI Workshop</a>
+  <span>L1 · Topic 1 — How They Fit Together</span>
+  <span class="spacer"></span>
+  <span data-counter></span>
+</div>
+<div class="progress"></div>
+
+<!-- ============================================================ 1. TITLE -->
+<section class="scene" data-title="Title">
+  <p class="kicker">L1 · Foundations · Topic 1</p>
+  <h1>AI, Machine Learning, Deep Learning &amp; LLMs<br><span class="muted">how they fit together</span></h1>
+  <p class="lead">Everyone uses these words. Almost nobody can say how they relate. By the end of this topic, you'll be able to, and explain it to someone else.</p>
+  <p class="muted">No math needed. Technical folks: look for the <b>"Under the hood"</b> boxes. Keep Zoom chat open, because you'll be voting and typing answers throughout.</p>
+  <div class="mini-circles" aria-hidden="true">
+    <span class="mc ai">AI</span><span class="mc ml">ML</span><span class="mc dl">DL</span><span class="mc llm">LLM</span>
+  </div>
+</section>
+
+<!-- ============================================================ 2. HOOK -->
+<section class="scene" data-title="Hook — Is this AI?">
+  <p class="kicker">Warm-up · vote in the chat</p>
+  <h2>Which of these is "AI"?</h2>
+  <p class="lead">Type the numbers you think count as AI into Zoom chat.</p>
+  <div class="grid3 hook-grid">
+    <div class="card"><b>1.</b> A bank system that flags any transfer over <b>$10,000</b> to a new country</div>
+    <div class="card"><b>2.</b> The chess computer <b>Deep Blue</b>, which beat world champion Kasparov in 1997</div>
+    <div class="card"><b>3.</b> Your email <b>spam filter</b></div>
+    <div class="card"><b>4.</b> <b>Face ID</b> unlocking your phone</div>
+    <div class="card"><b>5.</b> A <b>deepfake-voice detector</b></div>
+    <div class="card"><b>6.</b> <b>ChatGPT / Claude</b></div>
+  </div>
+  <div class="callout reveal" title="Click to reveal">
+    <b>All six.</b> Every one of them is "AI" — but they work in <i>completely</i> different ways.
+    By the end of this topic you'll be able to put each one in its exact place in the picture.
+  </div>
+</section>
+
+<!-- ============================================================ 3. THE PICTURE -->
+<section class="scene" data-title="The one picture (interactive circles)">
+  <p class="kicker">The big picture</p>
+  <h2>Four circles, each inside the next</h2>
+  <div class="split">
+    <div>
+      <svg id="circles" viewBox="0 0 600 600" role="img" aria-label="Nested circles: AI contains ML contains DL contains LLMs">
+        <circle class="ring ai"  data-ring="ai"  cx="300" cy="300" r="290"/>
+        <circle class="ring ml"  data-ring="ml"  cx="300" cy="345" r="225"/>
+        <circle class="ring dl"  data-ring="dl"  cx="300" cy="390" r="160"/>
+        <circle class="ring llm" data-ring="llm" cx="300" cy="435" r="95"/>
+        <text x="300" y="60"  class="ring-label" data-ring="ai">Artificial Intelligence</text>
+        <text x="300" y="170" class="ring-label" data-ring="ml">Machine Learning</text>
+        <text x="300" y="285" class="ring-label" data-ring="dl">Deep Learning</text>
+        <text x="300" y="445" class="ring-label" data-ring="llm">LLMs</text>
+      </svg>
+      <p class="small muted center">Click a circle (or use the buttons) to see what it means.</p>
+    </div>
+    <div>
+      <div class="btn-row" id="ring-buttons">
+        <button class="btn" data-ring="ai">AI</button>
+        <button class="btn" data-ring="ml">ML</button>
+        <button class="btn" data-ring="dl">DL</button>
+        <button class="btn" data-ring="llm">LLM</button>
+      </div>
+      <div class="card" id="ring-info">
+        <h3>Each circle is one <i>way</i> of doing the circle around it.</h3>
+        <p>Every LLM is Deep Learning. All Deep Learning is Machine Learning. All Machine Learning is AI.</p>
+        <p class="muted">But not the other way round — <b>plenty of AI isn't Machine Learning at all.</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4. AI -->
+<section class="scene" data-title="Circle 1 — AI is the goal">
+  <p class="kicker c-ai">Circle 1 · Artificial Intelligence</p>
+  <h2>AI is a <span class="c-ai">goal</span>, not a technique</h2>
+  <p class="lead">AI = getting computers to do things that would need intelligence if a human did them: recognising faces, playing chess, translating, planning a route.</p>
+  <div class="callout">Think of AI as the <b>destination</b>. Rules, Machine Learning and Deep Learning are different <b>vehicles</b> for getting there.</div>
+  <div class="grid2">
+    <div class="card ai">
+      <h3>For decades, the main approach: write the rules by hand</h3>
+      <pre class="code">if (email.includes("FREE MONEY") ||
+    email.includes("click here now")) {
+  markAsSpam();
+}</pre>
+      <p>This is <b>rule-based AI</b> (a.k.a. "expert systems"). Still AI. Works fine for narrow, stable problems.</p>
+    </div>
+    <div class="card ai">
+      <h3>Famous example: Deep Blue (1997)</h3>
+      <p>Beat world chess champion Garry Kasparov using <b>hand-tuned rules + brute-force search</b> — evaluating up to ~200 million positions per second.</p>
+      <p class="c-ai"><b>No learning involved.</b> Humans (including chess grandmasters) wrote what a "good position" looks like.</p>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: a very short history of AI</summary>
+    <table class="t">
+      <tr><th>Year</th><th>Moment</th><th>Circle</th></tr>
+      <tr><td>1956</td><td>The term "Artificial Intelligence" is coined at the Dartmouth workshop</td><td class="c-ai">AI</td></tr>
+      <tr><td>1970s–80s</td><td>Expert systems: thousands of hand-written if/then rules (e.g. medical diagnosis)</td><td class="c-ai">AI</td></tr>
+      <tr><td>1990s–2000s</td><td>Machine learning takes over spam filtering, fraud detection, search ranking</td><td class="c-ml">ML</td></tr>
+      <tr><td>1997</td><td>Deep Blue beats Kasparov (rules + search)</td><td class="c-ai">AI</td></tr>
+      <tr><td>2012</td><td>AlexNet wins the ImageNet competition by a landslide → the deep-learning boom</td><td class="c-dl">DL</td></tr>
+      <tr><td>2017</td><td>The Transformer architecture is published ("Attention Is All You Need")</td><td class="c-dl">DL</td></tr>
+      <tr><td>2022</td><td>ChatGPT launches; LLMs go mainstream</td><td class="c-llm">LLM</td></tr>
+    </table>
+    <p class="small muted">"Narrow AI" = good at one task (every system that exists today). "AGI" (artificial general intelligence) = a hypothetical system as broadly capable as a human. Useful terms when someone asks "is this real AI?"</p>
+  </details>
+</section>
+
+<!-- ============================================================ 5. RULES BREAK -->
+<section class="scene" data-title="Demo — beat the rule-based spam filter">
+  <p class="kicker c-ai">Where rules break · live demo</p>
+  <h2>Can you beat the rule-based spam filter?</h2>
+  <p class="lead">This filter has hand-written rules.</p>
+  <p class="prompt">Can you write a spam email that gets past it?
+    <span class="answer reveal">Yes, easily: change the spelling ("FR3E M0NEY") or the wording ("Collect your cash today"). None of the rules match, so it gets through. Try the "Sneaky spam" button.</span></p>
+  <div class="split">
+    <div>
+      <textarea id="rule-input" rows="3" placeholder="Type an email…">Claim your FREE MONEY today, click here now!</textarea>
+      <div class="btn-row">
+        <button class="btn" data-rule-example="Claim your FREE MONEY today, click here now!">Obvious spam</button>
+        <button class="btn" data-rule-example="Claim your FR3E M0NEY today, cl1ck h3re n0w!">Sneaky spam</button>
+        <button class="btn" data-rule-example="Lunch tomorrow at 12?">Normal email</button>
+        <button class="btn" data-rule-example="Your account is free of money issues — click here now to view the report.">Innocent but unlucky</button>
+      </div>
+      <div id="rule-result" class="verdict"></div>
+    </div>
+    <div class="card ai">
+      <h3>The rules (written by a human)</h3>
+      <ul id="rule-list" class="mono small"></ul>
+      <p class="small muted">Rules light up when they match.</p>
+    </div>
+  </div>
+  <div class="callout warn"><b>Where it breaks:</b> spammers just write "FR3E M0NEY". You can never write enough rules — the real world is too messy. And rules also misfire on innocent emails.</div>
+  <p class="big">So what if, instead of writing the rules, we let the computer <b>figure them out from examples</b>?</p>
+</section>
+
+<!-- ============================================================ 6. ML -->
+<section class="scene" data-title="Circle 2 — ML learns rules from examples">
+  <p class="kicker c-ml">Circle 2 · Machine Learning</p>
+  <h2>ML flips programming around</h2>
+  <div class="grid2 flipper">
+    <div class="card">
+      <h3>Traditional programming</h3>
+      <div class="eq"><span>Rules</span> + <span>Data</span> → <span class="hl">Answers</span></div>
+    </div>
+    <div class="card ml">
+      <h3>Machine learning</h3>
+      <div class="eq"><span>Data</span> + <span>Answers</span> → <span class="hl c-ml">Rules</span></div>
+    </div>
+  </div>
+  <p class="big">Instead of writing spam rules, give the computer <b>100,000 emails already labelled "spam" / "not spam"</b> and it works out the patterns itself. The learned patterns are called a <b class="c-ml">model</b>.</p>
+  <div class="grid2">
+    <div class="callout"><b>Analogy — teaching a child "dog":</b> you don't give a definition ("four legs, fur, barks"). You point: "dog", "dog", "not a dog — that's a cat". They figure it out.</div>
+    <div class="card ml">
+      <h3>Everyday ML</h3>
+      <ul>
+        <li>Spam filters</li>
+        <li>Credit-card fraud detection</li>
+        <li>Netflix / Spotify recommendations</li>
+        <li>Sign-in risk scores that learn what "normal" behaviour looks like</li>
+      </ul>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: the three flavours of ML</summary>
+    <table class="t">
+      <tr><th>Flavour</th><th>What it gets</th><th>Example</th></tr>
+      <tr><td><b>Supervised</b></td><td>Examples <i>with</i> the right answers (labels)</td><td>Spam / not spam, fraud / legit</td></tr>
+      <tr><td><b>Unsupervised</b></td><td>Examples with <i>no</i> labels — it finds structure on its own</td><td>Grouping customers into segments, spotting anomalies</td></tr>
+      <tr><td><b>Reinforcement</b></td><td>No answers — just a reward for good outcomes, learned by trial and error</td><td>Game-playing AIs; also part of how chatbots are tuned (RLHF — coming in L2)</td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- ============================================================ 7. FEATURES -->
+<section class="scene" data-title="What a feature is">
+  <p class="kicker c-ml">The key idea · features</p>
+  <h2>A computer can't read. It only sees <span class="c-ml">numbers</span>.</h2>
+  <p class="lead">So before classic ML can learn anything, a <b>human has to turn each example into a list of numbers</b>. Each number is a <b class="c-ml">feature</b> — a measurable fact the human <i>thinks</i> matters.</p>
+  <table class="t">
+    <tr><th>Email</th><th># of "!"</th><th>Has a link?</th><th>Sender in contacts?</th><th>Mentions "money"?</th><th>Label</th></tr>
+    <tr><td>"WIN BIG!!! click here"</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="c-bad">spam</td></tr>
+    <tr><td>"Lunch tomorrow?"</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="c-good">not spam</td></tr>
+    <tr><td>"Claim your money now!"</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="c-bad">spam</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="callout">The ML model <b>never sees the emails</b> — only those rows of numbers. Training = figuring out <b>how much each column matters</b>. E.g. "sender in contacts" strongly means <i>not spam</i>; "has a link" means spam a little.</div>
+    <div class="callout warn"><b>The model is only as good as the columns a human chose.</b></div>
+  </div>
+  <div class="callout">Choosing those columns has a name: <b class="c-ml">feature engineering</b>. For spam, a human decides "count the exclamation marks, check the sender's domain, look for links". It's skilled, slow, human work, and it's the step deep learning will take over.</div>
+  <p class="prompt">What other column would you add? Whatever you suggest, you've just done feature engineering.
+    <span class="answer reveal">Some good ones: "sender's domain is brand new", "subject line is ALL CAPS", "asks for a password or payment", "sent to hundreds of people at once".</span></p>
+</section>
+
+<!-- ============================================================ 8. FEATURE DEMO -->
+<section class="scene" data-title="Demo — the model only sees the numbers">
+  <p class="kicker c-ml">Live demo · feature extractor</p>
+  <h2>What the ML model actually "sees"</h2>
+  <div class="split">
+    <div>
+      <textarea id="feat-input" rows="3">WIN BIG!!! Claim your money at www.prize-now.com</textarea>
+      <label class="check"><input type="checkbox" id="feat-contact"> Sender is in my contacts</label>
+      <div class="btn-row">
+        <button class="btn" data-feat-example="WIN BIG!!! Claim your money at www.prize-now.com" data-contact="0">Spam</button>
+        <button class="btn" data-feat-example="Lunch tomorrow?" data-contact="1">Friend</button>
+        <button class="btn" data-feat-example="[ image.png ]" data-contact="0">Spam hidden in an image</button>
+      </div>
+      <p class="small muted">Human-chosen features ↓ (this is <b>all</b> the model gets)</p>
+      <div id="feat-row" class="feat-row"></div>
+    </div>
+    <div class="card ml">
+      <h3>The model's verdict</h3>
+      <div id="feat-score" class="score"></div>
+      <div class="meter"><div id="feat-meter"></div></div>
+      <p class="small muted">Weights the model "learned" (illustrative):</p>
+      <pre id="feat-weights" class="mono small" style="margin:0"></pre>
+    </div>
+  </div>
+  <div class="callout warn"><b>Problem A — blind to what you didn't think of.</b> Spammers send one image with the text <i>inside the picture</i>. Every column reads 0. The model has no column that could notice, so it lets the email through. <b>It can't learn what it was never shown.</b></div>
+  <details class="deep">
+    <summary>Under the hood: how the score is calculated</summary>
+    <p>This is a tiny <b>logistic regression</b>: multiply each feature by its weight, add them up with the starting point (bias), then squash the total into 0–100%. The weights are what "training" produces. Topic 2 shows how.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 9. PIXELS -->
+<section class="scene" data-title="Problem B — pixels (cat demo)">
+  <p class="kicker c-ml">Where classic ML breaks · problem B</p>
+  <h2>For some data, nobody can write the columns at all</h2>
+  <div class="split">
+    <div>
+      <canvas id="cat-canvas" width="480" height="480" aria-label="A pixel-art cat, switchable to its raw numbers"></canvas>
+      <div class="btn-row">
+        <button class="btn on" data-cat-mode="image">What you see</button>
+        <button class="btn" data-cat-mode="numbers">What the computer sees</button>
+      </div>
+    </div>
+    <div>
+      <p class="big">To a computer, a photo is just a <b>grid of brightness numbers</b>. Can you spot the cat in them?</p>
+      <p>This tiny cat is 16 × 16 = 256 numbers. A normal phone photo is about <b>12 million</b>.</p>
+      <h3>Now try writing the features for "cat" (suggest one in chat):</h3>
+      <ul class="tries">
+        <li>"Pixel #48,213 is bright"? <span class="c-bad">No — the cat could be anywhere in the photo.</span></li>
+        <li>"Lots of orange pixels"? <span class="c-bad">Black cats exist. So do orange sofas.</span></li>
+        <li>"Has pointy ears"? <span class="c-bad">Fine — but how do you describe "pointy ear" in numbers, at any size, angle, in shadow, half-hidden?</span></li>
+      </ul>
+      <div class="callout warn">Researchers spent <b>decades</b> hand-designing features for images and speech, with mediocre results. <b>The bottleneck was the human writing the columns.</b></div>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: hand-designed vision features</summary>
+    <p>Before deep learning, computer vision relied on carefully engineered feature recipes like <b>SIFT</b> (1999) and <b>HOG</b> (2005) — formulas for describing gradients, corners and edge directions in patches of an image. They were clever and took years of PhD work each, yet systems built on them still made far more mistakes than deep learning would. In 2012 a deep network (AlexNet) that learned its own features cut the ImageNet top-5 error from ~26% to ~15% in one jump.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 9b. DEEPFAKE VOICE -->
+<section class="scene" data-title="Worked example — deepfake voices">
+  <p class="kicker c-ml">Same idea, new problem</p>
+  <h2>Spotting a <span class="c-ml">fake voice</span>, the classic ML way</h2>
+  <p class="lead">A caller sounds like your CEO and asks for an urgent payment. Real, or an AI copy of their voice? Let's build a detector the same way as the spam filter.</p>
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">1</span>
+      <div>
+        <b>A human picks the columns</b>
+        <p>Like "number of !" for spam. For a voice, a human might choose:</p>
+        <table class="t small">
+          <tr><th>Recording</th><th>Breathing?</th><th>Pitch wobbles?</th><th>Room noise?</th><th>Label</th></tr>
+          <tr><td>Real CEO</td><td class="num">yes</td><td class="num">yes</td><td class="num">yes</td><td class="c-good">real</td></tr>
+          <tr><td>AI copy</td><td class="num">no</td><td class="num">no</td><td class="num">no</td><td class="c-bad">fake</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <div>
+        <b>The model learns from those columns</b>
+        <p>It works out "no breathing + perfectly smooth pitch = fake", and it catches today's fakes. ✓</p>
+      </div>
+    </div>
+    <div class="step bad">
+      <span class="step-num">3</span>
+      <div>
+        <b>Then a new voice generator comes out</b>
+        <p class="reveal">It adds fake breathing and pitch wobbles. Every column says "real", so the fake gets through. What's left is <b>too subtle for a human to hear</b>, so nobody can name the next column. <b>Just like spam hidden in an image.</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="callout good"><b>The deep learning way:</b> give it thousands of real and fake recordings as raw sound, no columns. It finds the giveaways itself, even ones humans can't hear, and you retrain it when new generators appear.</div>
+</section>
+
+<!-- ============================================================ 10. DL -->
+<section class="scene" data-title="Circle 3 — Deep learning finds its own features">
+  <p class="kicker c-dl">Circle 3 · Deep Learning</p>
+  <h2>Don't write the columns. <span class="c-dl">Let the model find them.</span></h2>
+  <p class="lead">Deep learning = ML using <b>neural networks with many layers</b> ("deep" just means lots of layers). You hand over the raw pixels; it learns its own features, <b>layer by layer</b>.</p>
+  <div class="split">
+    <div>
+      <canvas id="layer-canvas" width="480" height="480" aria-label="The cat image as processed by each layer"></canvas>
+      <div class="btn-row">
+        <button class="btn" id="layer-prev">◀</button>
+        <button class="btn primary" id="layer-next">Next layer ▶</button>
+      </div>
+    </div>
+    <div>
+      <ol class="layers" id="layer-steps">
+        <li data-step="0"><b>Raw pixels</b><br><span class="muted">just brightness numbers</span></li>
+        <li data-step="1"><b>Layer 1 — edges</b><br><span class="muted">"is there a light/dark boundary here?"</span></li>
+        <li data-step="2"><b>Layer 2 — shapes</b><br><span class="muted">"do these edges form a curve? a corner? a point?"</span></li>
+        <li data-step="3"><b>Layer 3 — parts</b><br><span class="muted">"that's an eye… an ear… a nose"</span></li>
+        <li data-step="4"><b>Layer 4 — whole object</b><br><span class="muted">"eyes + ears + nose in this arrangement = cat face"</span></li>
+        <li data-step="5"><b>Answer</b><br><span class="muted" id="layer-answer">"CAT — 97% sure"</span></li>
+      </ol>
+      <p class="small muted">Layer 1 is <b>real</b> edge detection (a Sobel filter) computed live on the pixels, and the first layer of real image networks learns filters that look just like it. Layers 2–4 are illustrated.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 11. ASSEMBLY LINE -->
+<section class="scene" data-title="The assembly line analogy">
+  <p class="kicker c-dl">Analogy</p>
+  <h2>A factory line of simple workers</h2>
+  <div class="flow">RAW PIXELS
+   ↓
+<span class="c-dl">Layer 1 workers:</span> each looks at a tiny patch and asks
+                 "is there an edge here? a light/dark boundary?"
+   ↓
+<span class="c-dl">Layer 2 workers:</span> look at Layer 1's reports and ask
+                 "do these edges form a curve? a corner? a stripe?"
+   ↓
+<span class="c-dl">Layer 3 workers:</span> combine curves and stripes:
+                 "that's an eye... that's a furry texture... that's a triangle (ear?)"
+   ↓
+<span class="c-dl">Layer 4 workers:</span> combine parts:
+                 "two eyes + ears + whiskers in this arrangement = cat face"
+   ↓
+<span class="c-llm">FINAL ANSWER: "CAT, 97% sure"</span></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="callout good">No single worker is smart. Each does a tiny job. <b>Stacking them is what gives the system its power.</b> That's all "deep" means.</div>
+    <div class="callout">It's how <b>you</b> read: <b>letters → words → sentences → meaning</b>. You build understanding layer by layer. <span class="muted">(Remember this — it's exactly how LLMs handle text.)</span></div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: what one "worker" (neuron) actually does</summary>
+    <p>Each neuron does something almost embarrassingly simple: multiply each input by a weight, add them up, and pass the result through a simple "squash" function.</p>
+    <pre class="code">output = activation( w1·x1 + w2·x2 + w3·x3 + … + bias )</pre>
+    <p>The <b>weights</b> (w1, w2, …) are the knobs. A big network has millions or billions of them — these are the "parameters" you hear about. Training is the process of turning all those knobs to the right positions. That's Topic 2.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 12. NOBODY TOLD IT -->
+<section class="scene" data-title="Nobody told the layers what to look for">
+  <p class="kicker c-dl">The surprising part</p>
+  <h2>Nobody told the layers what to look for</h2>
+  <p class="lead">No one programmed "Layer 1, detect edges". The network starts out <b>completely random</b> and learns like this:</p>
+  <div class="grid4 loop">
+    <div class="card dl"><div class="step-n">1</div>Show it a photo. It makes a <b>random guess</b>: "dog?"</div>
+    <div class="card dl"><div class="step-n">2</div>Check the label: <b>"Wrong — it was a cat."</b></div>
+    <div class="card dl"><div class="step-n">3</div><b>Nudge every internal number slightly</b> so next time it's a little less wrong.</div>
+    <div class="card dl"><div class="step-n">4</div><b>Repeat millions of times</b> with millions of photos.</div>
+  </div>
+  <div class="callout good" style="margin-top:22px">Over time, edge detectors appear in Layer 1 <b>because they turn out to be useful</b> for getting the answer right. When researchers open up trained networks, they really find edge detectors, then texture detectors, then eye and face detectors. <b>The network found the features itself</b> — the exact step humans couldn't do by hand.</div>
+  <p class="big">The features weren't designed. They <b>emerged</b>.</p>
+  <p class="muted">"How does it know which way to nudge?" That's exactly Topic 2. For now: millions of tiny adjustments.</p>
+</section>
+
+<!-- ============================================================ 13. SIDE BY SIDE -->
+<section class="scene" data-title="Side by side — who does what">
+  <p class="kicker">Putting it together</p>
+  <h2>Who does what?</h2>
+  <table class="t big-table">
+    <tr><th></th><th>Human provides</th><th>Machine figures out</th></tr>
+    <tr><td class="c-ai"><b>Rule-based AI</b></td><td>the rules</td><td>nothing</td></tr>
+    <tr><td class="c-ml"><b>Classic ML</b></td><td>the <b>features</b> (which columns to look at)</td><td>the rules (how much each column matters)</td></tr>
+    <tr><td class="c-dl"><b>Deep Learning</b></td><td>just raw data + labels</td><td>the features <b>and</b> the rules</td></tr>
+  </table>
+  <div class="callout warn"><b>Common mistake:</b> "In ML, the human writes the rules." No. In classic ML the human <b>chooses what to measure</b> (the features), and the model learns the rules from those measurements. Deep learning removes even that remaining human step.</div>
+  <div class="flow" style="margin-top:20px">CLASSIC ML:
+  Photo → [<span class="c-bad">HUMAN decides features: "orange?", "ears?"</span>] → [Model weighs them] → "cat"
+              ↑ the bottleneck
+
+DEEP LEARNING:
+  Photo → [<span class="c-dl">Layer 1 → Layer 2 → Layer 3 → Layer 4 ... learned automatically</span>] → "cat"
+              ↑ the model finds its own features</div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card ml"><h3>Classic ML = a new hire with your checklist</h3>"Flag a transaction if it's over $10k, from a new country, at night." They're only as good as your checklist.</div>
+    <div class="card dl"><h3>Deep learning = a new hire who builds instincts</h3>They review a million past transactions and outcomes until they develop their own instincts — including patterns you never knew to write down.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 14. WHY 2012 -->
+<section class="scene" data-title="Why deep learning took off around 2012">
+  <p class="kicker c-dl">History</p>
+  <h2>The ideas are from the 1980s. Why did it only work around 2012?</h2>
+  <div class="grid3">
+    <div class="card dl"><h3>Data</h3>The internet produced huge datasets — e.g. <b>ImageNet</b>, ~14 million labelled images.</div>
+    <div class="card dl"><h3>Compute</h3><b>GPUs</b>, built for video games, turned out to be perfect for the math neural networks need (lots of multiplications in parallel).</div>
+    <div class="card dl"><h3>Techniques</h3>Better tricks that let <b>very deep networks actually train</b> instead of getting stuck.</div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h3>Deep learning is everywhere now</h3>
+    Face ID · voice assistants · self-driving perception · medical image analysis · translation · and every LLM.
+  </div>
+  <div class="callout">Data + compute + techniques arriving together gave us the 2012 breakthrough (AlexNet). <b>The same recipe, scaled much further, gives us LLMs.</b></div>
+</section>
+
+<!-- ============================================================ 15. NOT ALWAYS BETTER -->
+<section class="scene" data-title="Deep learning isn't automatically better">
+  <p class="kicker c-dl">Tradeoffs</p>
+  <h2>Deep learning isn't automatically better</h2>
+  <div class="grid4">
+    <div class="card"><h3>Data-hungry</h3>Needs huge numbers of examples. Classic ML can work with thousands.</div>
+    <div class="card"><h3>Expensive</h3>GPUs, time and electricity.</div>
+    <div class="card"><h3>Hard to explain</h3>You can't easily ask it <i>why</i> it said "cat" — the "black box" problem.</div>
+    <div class="card"><h3>Spreadsheets</h3>Classic ML often still wins on table-style data (fraud scores, sales forecasts) where good columns already exist.</div>
+  </div>
+  <div class="takeaway" style="margin-top:26px">
+    <b>Rule of thumb:</b> if humans can easily list the columns → <span class="c-ml">classic ML</span> is usually fine.
+    If the data is raw and messy (images, audio, free text) → <span class="c-dl">deep learning</span> wins.
+  </div>
+  <p class="big">Newer isn't always better. <b>Choose the simplest tool that works.</b></p>
+</section>
+
+<!-- ============================================================ 16. LLM -->
+<section class="scene" data-title="Circle 4 — LLMs">
+  <p class="kicker c-llm">Circle 4 · Large Language Models</p>
+  <h2>Deep learning, trained on language, at enormous scale</h2>
+  <div class="grid3">
+    <div class="card llm"><h3>Trained on…</h3>a huge amount of text: a large share of the public internet, books, and code.</div>
+    <div class="card llm"><h3>With one task</h3><b>Predict the next word.</b> That's it.</div>
+    <div class="card llm"><h3>At scale</h3>Billions of internal numbers ("parameters").</div>
+  </div>
+  <p class="prompt" style="margin-top:26px">How does each sentence end?</p>
+  <div class="nextword">
+    <div class="card">The capital of France is <span class="reveal blank">Paris</span></div>
+    <div class="card">She poured the coffee into her <span class="reveal blank">cup / mug</span></div>
+    <div class="card">To be or not to <span class="reveal blank">be</span></div>
+    <div class="card">The function returned <code>null</code> because the user <span class="reveal blank">was not found</span></div>
+  </div>
+  <div class="callout good"><b>The surprising discovery:</b> to get <i>really</i> good at predicting the next word across all human writing, a model has to absorb grammar, facts, reasoning patterns and coding conventions along the way. Notice what <i>you</i> needed to know to fill those blanks: geography, everyday life, Shakespeare, programming. That's how ChatGPT, Claude and Gemini work.</div>
+  <div class="callout">Remember <b>letters → words → sentences → meaning</b>? An LLM is the same layered assembly line, applied to text.</div>
+  <details class="deep">
+    <summary>Under the hood: how big is "large"?</summary>
+    <p>GPT-2 (2019) had 1.5 billion parameters; GPT-3 (2020) had 175 billion. Most frontier labs no longer publish exact sizes. Each parameter is one weight: one of the "knobs" inside a neuron. Strictly, LLMs predict <b>tokens</b> (word pieces), not whole words — that's the first topic of L2.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 17. GENAI -->
+<section class="scene" data-title="Where does 'Generative AI' fit?">
+  <p class="kicker c-llm">A common question</p>
+  <h2>Where does "Generative AI" fit?</h2>
+  <p class="lead">"GenAI" doesn't fit neatly in one circle. It's a label for <b>models that create new content</b> (text, images, audio, code) rather than just classifying things.</p>
+  <div class="grid2">
+    <div class="card"><h3>Classifies (not generative)</h3><ul><li>Spam filter → "spam / not spam"</li><li>Face ID → "you / not you"</li><li>Fraud score → "risky / fine"</li></ul></div>
+    <div class="card llm"><h3>Creates (generative)</h3><ul><li>LLMs (ChatGPT, Claude, Gemini) → text & code</li><li>Midjourney, DALL·E → images</li><li>Sora, Veo → video</li></ul></div>
+  </div>
+  <div class="callout">Most generative AI today is deep learning — and LLMs are the best-known kind.</div>
+  <details class="deep">
+    <summary>Under the hood: discriminative vs generative</summary>
+    <p>ML people call classifiers <b>discriminative</b> models: they learn the boundary between categories ("given this email, which label?"). <b>Generative</b> models learn what the data itself looks like well enough to produce new examples ("what would a plausible next word / pixel be?"). Next-word prediction is generative: produce one word, append it, predict again.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 18. SORT GAME -->
+<section class="scene" data-title="Game — which circle?">
+  <p class="kicker">Game · back to the warm-up</p>
+  <h2>Put each one in its <i>smallest</i> circle</h2>
+  <p class="lead"><b>The test: who came up with the rule?</b> A human wrote it → rule-based. Learned from examples → ML.</p>
+  <p class="prompt">Which circle does each one belong in?</p>
+  <div class="sort-wrap">
+    <div id="sort-items" class="sort-items"></div>
+    <div class="btn-row" id="sort-targets">
+      <button class="btn target ai" data-target="ai">Rule-based AI</button>
+      <button class="btn target ml" data-target="ml">Classic ML</button>
+      <button class="btn target dl" data-target="dl">Deep Learning</button>
+      <button class="btn target llm" data-target="llm">LLM</button>
+    </div>
+    <div id="sort-feedback" class="card sort-feedback">Pick an item above.</div>
+    <div class="btn-row"><button class="btn" id="sort-reset">Reset game</button><span id="sort-score" class="muted"></span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 19. MYTHS -->
+<section class="scene" data-title="Common misconceptions">
+  <p class="kicker">Myth-busting</p>
+  <h2>Four things people get wrong</h2>
+  <p class="prompt">True or false?</p>
+  <div class="grid2">
+    <div class="card flip"><div class="myth">❌ "AI and ChatGPT are the same thing."</div><div class="fact">✅ ChatGPT is one product, built on one kind of model, in the smallest circle.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "If it's AI, it must be learning."</div><div class="fact">✅ Rule-based systems (like Deep Blue) are AI too — no learning involved.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "Deep learning means the AI thinks deeply."</div><div class="fact">✅ "Deep" just means many layers.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "Newer always replaces older."</div><div class="fact">✅ A simple ML model is often cheaper, faster and better than an LLM for things like fraud scoring.</div><div class="hint">click to bust</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 20. QUIZ -->
+<section class="scene" data-title="Quiz">
+  <p class="kicker">Check your understanding</p>
+  <h2>Quick quiz</h2>
+  <p class="prompt">For each question, is the answer A, B or C?</p>
+  <div class="grid2">
+    <div>
+      <div class="quiz-q">
+        <p class="q">1. A bank flags any transaction over $10,000 sent to a new country. Is that ML?</p>
+        <button class="btn opt">Yes — it's detecting fraud, so it's ML</button>
+        <button class="btn opt" data-correct>No — a human wrote the rule, so it's rule-based AI</button>
+        <button class="btn opt">It's deep learning</button>
+        <p class="explain">Who came up with the $10,000 threshold? A human. Nothing was learned from data. To make it ML, train a model on a million labelled transactions and let <i>it</i> find the threshold.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">2. In classic ML, what does the human provide?</p>
+        <button class="btn opt">The rules</button>
+        <button class="btn opt" data-correct>The features — which columns to measure</button>
+        <button class="btn opt">Nothing at all</button>
+        <p class="explain">The human chooses <i>what to measure</i>; the model learns the rules (how much each column matters). Deep learning removes even that step.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">3. What problem did deep learning solve?</p>
+        <button class="btn opt">It made computers faster</button>
+        <button class="btn opt" data-correct>It removed the need for humans to hand-design features for raw, messy data</button>
+        <button class="btn opt">It removed the need for data</button>
+        <p class="explain">It needs <i>more</i> data, not less — but it learns its own features from raw pixels, audio or text.</p>
+      </div>
+    </div>
+    <div>
+      <div class="quiz-q">
+        <p class="q">4. Someone says "LLMs and deep learning are basically the same thing." Best correction?</p>
+        <button class="btn opt">"Right, they're synonyms."</button>
+        <button class="btn opt" data-correct>"Every LLM is deep learning, but most deep learning isn't an LLM — Face ID is deep learning too."</button>
+        <button class="btn opt">"No, LLMs aren't deep learning at all."</button>
+        <p class="explain">LLMs are the smallest circle, sitting inside deep learning.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">5. Detecting deepfake voices: why does classic ML struggle?</p>
+        <button class="btn opt">Deepfakes use formal words like "in actuality"</button>
+        <button class="btn opt" data-correct>The giveaways are in the sound wave, too subtle for humans to hear, and change with every new voice generator</button>
+        <button class="btn opt">Classic ML can't handle audio files</button>
+        <p class="explain">Word choice measures the <i>script</i>, not the <i>voice</i>. Humans can't name features they can't hear — and the list would be out of date within months. Deep learning learns the artifacts straight from raw audio, and you retrain when new generators appear.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">6. When is classic ML usually the better choice?</p>
+        <button class="btn opt">Recognising objects in photos</button>
+        <button class="btn opt" data-correct>Table-style data where good columns already exist, like fraud scores</button>
+        <button class="btn opt">Never — deep learning is always better</button>
+        <p class="explain">If humans can easily list the columns, classic ML is cheaper, faster and easier to explain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 20b. OPEN QUESTIONS -->
+<section class="scene" data-title="Check your understanding">
+  <p class="kicker">Check your understanding</p>
+  <h2>Answer in your own words</h2>
+  <p class="prompt">Think about each one first, then click the blurred answer.</p>
+  <div class="qa-list">
+    <div class="qa">
+      <p class="q">1. A bank uses a system that flags any transaction over $10,000 sent to a new country. Is that ML? Why or why not?</p>
+      <p class="a reveal"><b>No, it's rule-based AI.</b> A human chose the $10,000 threshold and wrote it down; nothing was learned from data. The test: <b>who came up with the rule?</b> To make it ML, you'd give a model a million labelled transactions and let it work out the threshold itself.</p>
+    </div>
+    <div class="qa">
+      <p class="q">2. What problem did deep learning solve that classic ML struggled with?</p>
+      <p class="a reveal">In classic ML, a human has to choose the <b>features</b> (which columns to measure). For raw, messy data like images and audio, nobody can write those columns. <b>Deep learning finds its own features</b> from the raw data, layer by layer. (The human in classic ML chooses <i>what to measure</i>, not the rules: the model learns the rules.)</p>
+    </div>
+    <div class="qa">
+      <p class="q">3. Someone says, "LLMs and deep learning are basically the same thing." How would you correct them in one sentence?</p>
+      <p class="a reveal"><b>Every LLM is deep learning, but most deep learning isn't an LLM.</b> Face ID and deepfake detectors are deep learning too. LLMs are the smallest circle, inside deep learning.</p>
+    </div>
+    <div class="qa">
+      <p class="q">4. Pick something from work or daily life and place it in the right circle.</p>
+      <p class="a reveal">Use the test: <b>did a human write the rule</b> (rule-based AI), <b>did it learn from human-chosen features</b> (classic ML), <b>did it learn from raw data</b> (deep learning), or <b>does it predict the next word</b> (LLM)? For example, sign-in risk scores are classic ML; Face ID is deep learning.</p>
+    </div>
+    <div class="qa">
+      <p class="q">5. You're building a deepfake-voice detector. List 2–3 features a human might hand-write for classic ML.</p>
+      <p class="a reveal">Features about <b>the audio itself</b>: natural breathing pauses, small wobbles in pitch, consistent background room noise. (Word choice, like "in actuality", measures the <b>script</b>, not the <b>voice</b>: a deepfake can read a casual script.)</p>
+    </div>
+    <div class="qa">
+      <p class="q">6. Why might that approach struggle, and what would deep learning do differently?</p>
+      <p class="a reveal">The giveaways are <b>in the sound wave, too subtle for humans to hear</b>, and they <b>change with every new voice generator</b>. You can't name a feature you can't hear. Deep learning, given thousands of real and fake recordings, learns the invisible artifacts from the raw audio, and you retrain it when new generators appear.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 21. TAKEAWAY -->
+<section class="scene" data-title="Takeaway">
+  <p class="kicker">If you remember one thing</p>
+  <div class="takeaway">
+    <span class="c-ai"><b>AI</b> is the goal.</span><br>
+    <span class="c-ml"><b>Machine Learning</b> is learning from examples.</span><br>
+    <span class="c-dl"><b>Deep Learning</b> is ML with many-layered neural networks that find their own features.</span><br>
+    <span class="c-llm"><b>LLMs</b> are deep learning models trained to predict the next word, at enormous scale.</span>
+  </div>
+  <p class="prompt" style="margin-top:28px">Can you explain the four circles in your own words?
+    <span class="answer reveal">For example: "AI is any computer doing something smart. ML is AI that learns from examples instead of hand-written rules. Deep learning is ML that also works out which features to look for. LLMs are deep learning trained on text to predict the next word."</span></p>
+  <p style="margin-top:20px"><a class="btn primary next-link" href="02-how-models-learn.html">Topic 2: How Models Learn →</a></p>
+</section>
+
+<script src="../assets/workshop.js"></script>
+<script src="01-one-picture.js"></script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 · Topic 3 — Transformers & Attention</title>
+<link rel="stylesheet" href="../assets/workshop.css">
+<link rel="stylesheet" href="03-transformers-attention.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="home" href="../index.html">◆ AI Workshop</a>
+  <span>L1 · Topic 3 — Transformers &amp; Attention</span>
+  <span class="spacer"></span>
+  <span data-counter></span>
+</div>
+<div class="progress"></div>
+
+<!-- ============================================================ 1. TITLE -->
+<section class="scene" data-title="Title">
+  <p class="kicker">L1 · Foundations · Topic 3</p>
+  <h1>Transformers &amp; attention</h1>
+  <p class="lead">Topic 1 ended with an LLM predicting the next word. Topic 2 showed how any model learns, by nudging weights. This topic answers the question in between: <b>how does a model actually read a sentence?</b></p>
+  <p>The answer is a design called the <b class="c-dl">transformer</b> (the "T" in GPT). It's built around one idea, <b class="c-dl">attention</b>, so that's where we'll spend most of our time.</p>
+  <ol class="parts">
+    <li><b>The problem</b><span>words change meaning with context</span></li>
+    <li><b>The old way</b><span>one word at a time, and why it struggled</span></li>
+    <li><b>Attention</b><span>every word looks at every other word</span></li>
+    <li><b>Where to look</b><span>name tags and "wanted" notes</span></li>
+    <li><b>The transformer</b><span>attention, stacked in layers</span></li>
+    <li><b>Why it took over</b><span>and its one big cost</span></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 2. CONTEXT -->
+<section class="scene" data-title="Part 1 — The problem is context">
+  <p class="kicker c-ml">Part 1 · The problem</p>
+  <h2>A word's meaning depends on the words around it</h2>
+  <div class="grid2">
+    <div class="card sentence-card">
+      <p class="sentence">The animal didn't cross the street because <b class="it">it</b> was too <b class="c-dl">tired</b>.</p>
+    </div>
+    <div class="card sentence-card">
+      <p class="sentence">The animal didn't cross the street because <b class="it">it</b> was too <b class="c-ml">wide</b>.</p>
+    </div>
+  </div>
+  <p class="prompt">What does "it" mean in each sentence, and which word told you?
+    <span class="answer reveal">In the first, "it" is <b>the animal</b>: animals get tired, streets don't. In the second, "it" is <b>the street</b>: streets are wide, animals aren't. Nothing in the word "it" told you. The clue was a word near the end: <b>tired</b> or <b>wide</b>.</span></p>
+  <table class="t">
+    <tr><th>Sentence</th><th>What "bank" means</th></tr>
+    <tr><td>I sat on the river <b>bank</b></td><td>The edge of a river</td></tr>
+    <tr><td>I paid the cheque into the <b>bank</b></td><td>A place for money</td></tr>
+    <tr><td>The plane began to <b>bank</b> left</td><td>To tilt</td></tr>
+  </table>
+  <div class="takeaway" style="margin-top:20px">To read properly, a model needs a way for words to <b>influence each other</b>, even when they're far apart.</div>
+</section>
+
+<!-- ============================================================ 3. OLD WAY -->
+<section class="scene" data-title="Part 2 — The old way: one word at a time">
+  <p class="kicker c-bad">Part 2 · The old way</p>
+  <h2>Before 2017: reading through a drinking straw</h2>
+  <p class="lead">Older language models read <b>one word at a time, left to right</b>, carrying a running summary forward, like a note passed down a line of people.</p>
+  <div class="card">
+    <div class="straw" id="straw"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="straw-next">Read the next word ▶</button>
+      <button class="btn" id="straw-reset">Start again</button>
+    </div>
+    <p class="mono small" id="straw-status"></p>
+  </div>
+  <table class="t" style="margin-top:18px">
+    <tr><th>Problem</th><th>What it meant</th></tr>
+    <tr><td><b>Forgetting</b></td><td>By the time it reached "tired", the details of "animal", nine words back, had faded in the running summary.</td></tr>
+    <tr><td><b>Slowness</b></td><td>Word 10 couldn't be read until word 9 was done, so the work couldn't be split across a GPU's thousands of cores (the chips from Topic 1).</td></tr>
+  </table>
+  <details class="deep">
+    <summary>Under the hood: what these older models were called</summary>
+    <p>They were <b>recurrent neural networks</b> (RNNs), and an improved version called the <b>LSTM</b> (long short-term memory, 1997) that was better at remembering. From 2014, researchers added an early form of attention on top of them. The transformer's big step in 2017 was to drop the one-word-at-a-time reading entirely and use <i>only</i> attention.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 4. ATTENTION -->
+<section class="scene" data-title="Part 3 — Attention: a meeting, not a chain">
+  <p class="kicker c-dl">Part 3 · Attention</p>
+  <h2>Every word looks at every other word, all at once</h2>
+  <p class="lead">Instead of a chain of messages, imagine <b>a meeting</b>: everyone is in the same room. When "it" needs to know what it refers to, it doesn't wait for a note. It looks around the table and asks.</p>
+  <div class="split">
+    <div class="card">
+      <p class="small muted">Where "it" looks (illustrative). Brighter = more attention.</p>
+      <div class="heat" id="heat"></div>
+      <div class="btn-row" id="heat-end">
+        <button class="btn on" data-end="tired">…too tired</button>
+        <button class="btn" data-end="wide">…too wide</button>
+      </div>
+    </div>
+    <div>
+      <div class="bars" id="heat-bars"></div>
+      <p class="small muted">The shares always add up to <b>100%</b>: "it" has a fixed budget of attention to share out.</p>
+    </div>
+  </div>
+  <div class="callout">Then "it" <b>updates its own meaning</b> by mixing in what it found: mostly "animal", plus a bit of "tired". It's no longer a vague pronoun. It now carries the meaning <i>the tired animal</i>. Switch to "wide" and the budget moves to "street".</div>
+  <div class="callout good"><b>Remember: words are numbers.</b> As in Topic 2, models only work with numbers, so each word starts as a list of numbers representing its meaning. "Mixing in" meaning literally means blending those lists of numbers. (How words become numbers is Topic 6, Embeddings.)</div>
+</section>
+
+<!-- ============================================================ 5. YOU ALREADY DO THIS -->
+<section class="scene" data-title="Part 4 — You already do this">
+  <p class="kicker c-llm">Part 4 · How a word decides where to look</p>
+  <h2>How does "it" know to look at "animal"?</h2>
+  <p class="lead">You already do this without noticing. To work out "it" in <i>"…because it was too tired"</i>, your brain does three things:</p>
+  <div class="grid3">
+    <div class="card step-card"><span class="badge">1</span><h3>Know what you're looking for</h3>"It" is a pronoun, so you're looking for <b>a thing that can be tired</b>.</div>
+    <div class="card step-card"><span class="badge">2</span><h3>Scan the other words</h3>Animal? <span class="c-good">✓ can be tired</span>. Street? <span class="c-bad">✗ streets don't get tired</span>. Cross? <span class="c-bad">✗ that's an action</span>.</div>
+    <div class="card step-card"><span class="badge">3</span><h3>Borrow from the best match</h3>"It" now means <b>the animal</b>.</div>
+  </div>
+  <div class="takeaway" style="margin-top:22px">That's all attention is: <b>know what you're looking for, scan, borrow from the best match.</b> The next scene shows how a computer does those three steps with numbers.</div>
+</section>
+
+<!-- ============================================================ 6. THE DEMO -->
+<section class="scene" data-title="Part 4 — Name tags and wanted notes (demo)">
+  <p class="kicker c-llm">Part 4 · Live demo</p>
+  <h2>Name tags and "wanted" notes</h2>
+  <p class="sentence demo-sentence">The animal didn't cross the street because <b class="it">it</b> was too
+    <span class="btn-row inline" id="qkv-end"><button class="btn on" data-end="tired">tired</button><button class="btn" data-end="wide">wide</button></span></p>
+  <div class="split qkv-split">
+    <div>
+      <table class="t qkv" id="qkv-table"></table>
+      <div id="qkv-result" class="qkv-result"></div>
+    </div>
+    <div class="card llm">
+      <p class="small muted" id="qkv-stepno"></p>
+      <h3 id="qkv-title"></h3>
+      <div id="qkv-text"></div>
+      <div class="btn-row">
+        <button class="btn" id="qkv-prev">◀</button>
+        <button class="btn primary" id="qkv-next">Next step ▶</button>
+      </div>
+    </div>
+  </div>
+  <p class="prompt">Change "tired" to "wide". Which word wins now, and why?
+    <span class="answer reveal"><b>"Street" wins.</b> "It" now writes a note for <i>a thing that can be wide</i>. "Street" matches on both scores (a thing, and wide), so it gets the biggest share, and "it" borrows mostly from "street". One word changed, and the attention moved.</span></p>
+  <details class="deep">
+    <summary>Under the hood: the real version</summary>
+    <p>Real tags and notes have hundreds of numbers each, not three, and the numbers don't have tidy meanings like "is it a thing?". The match score is the same calculation, called a <b>dot product</b>: multiply matching numbers and add them up. Real models also divide the score by the square root of the number of numbers, to keep the scores from getting too big. Softmax works like this: raise <i>e</i> (≈ 2.718) to the power of each score, then divide each by the total. For scores 2, 1, 0, 0: 7.39, 2.72, 1, 1 → total 12.11 → 61%, 22%, 8%, 8%.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 7. WHY TWO -->
+<section class="scene" data-title="Part 4 — Why a name tag and a meaning?">
+  <p class="kicker c-llm">Part 4 · How a word decides where to look</p>
+  <h2>Why a name tag <i>and</i> a meaning? Why not just one?</h2>
+  <p class="lead">Because what a word <b>advertises</b> and what it <b>hands over</b> are different jobs. Think of a dating app:</p>
+  <div class="grid3">
+    <div class="card llm"><h3>What you're looking for</h3>"Someone who likes hiking"<p class="small muted">= the <b>query</b> (the "wanted" note)</p></div>
+    <div class="card llm"><h3>Their profile headline</h3>"Loves the outdoors"<p class="small muted">= the <b>key</b> (the name tag)</p></div>
+    <div class="card llm"><h3>The actual person</h3>Everything about them, once you start talking<p class="small muted">= the <b>value</b> (the meaning)</p></div>
+  </div>
+  <div class="callout">You <b>match</b> on headlines, but what you <b>get</b> is the whole person. A short headline is good for matching; the full person holds much more. Words work the same way: the name tag helps others <b>find</b> you, and the meaning is what you <b>give</b> once they have.</div>
+</section>
+
+<!-- ============================================================ 8. SUMMARY -->
+<section class="scene" data-title="Part 4 — The five steps, with their real names">
+  <p class="kicker c-llm">Part 4 · How a word decides where to look</p>
+  <h2>The five steps, with their real names</h2>
+  <table class="t big-table">
+    <tr><th>Step</th><th>Plain words</th><th>Technical name</th></tr>
+    <tr><td class="num">1</td><td>Every word wears a name tag: "this is what I am"</td><td><b>Key</b></td></tr>
+    <tr><td class="num">2</td><td>The word writes a "wanted" note: "this is what I'm looking for"</td><td><b>Query</b></td></tr>
+    <tr><td class="num">3</td><td>Compare the note with every tag → a match score</td><td>Query × key</td></tr>
+    <tr><td class="num">4</td><td>Share out 100% of attention, more for better matches</td><td><b>Softmax</b></td></tr>
+    <tr><td class="num">5</td><td>Borrow meaning from each word, by its share</td><td><b>Value</b> (the weighted mix)</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="callout good"><b>Who writes the name tags and notes?</b> Nobody, by hand. They're made from <b>weights</b>, the knobs from Topic 2. Training nudges those knobs until the matches turn out useful for predicting the next word. "Pronouns look for nouns" is <b>discovered, not programmed</b>, like the edge detectors in Topic 1.</div>
+    <div class="callout"><b>Every word does this at the same time.</b> We only followed "it", but "tired", "animal" and "street" are all writing their own notes and checking everyone else's tags simultaneously. That's why it's fast.</div>
+  </div>
+</section>
+
+<!-- ============================================================ 9. HEADS -->
+<section class="scene" data-title="Part 4 — Several attention heads">
+  <p class="kicker c-llm">Part 4 · How a word decides where to look</p>
+  <h2>Several readers, each with a different highlighter</h2>
+  <p class="lead">One round of attention can only track one kind of link at a time, so transformers run <b>several in parallel</b>. Each one is called an <b class="c-llm">attention head</b>.</p>
+  <div class="card">
+    <div class="arcs" id="arcs"><svg id="arcs-svg" aria-hidden="true"></svg><p class="sentence" id="arcs-words"></p></div>
+    <p class="small muted">Each arc runs from the word that's looking to the word it pays most attention to (the dot).</p>
+    <div class="btn-row" id="arcs-heads">
+      <button class="btn head h1 on" data-head="0">Head 1: who does "it" refer to?</button>
+      <button class="btn head h2" data-head="1">Head 2: what do describing words describe?</button>
+      <button class="btn head h3" data-head="2">Head 3: who is doing the action?</button>
+      <button class="btn" data-head="all">All heads</button>
+    </div>
+  </div>
+  <div class="callout">Nobody assigns these jobs. Each head ends up <b>specialising during training</b>, and researchers find out what it does afterwards. Many heads do things nobody has a neat name for. <span class="muted">(These three are illustrative: real heads are messier.)</span></div>
+</section>
+
+<!-- ============================================================ 10. LAYERS -->
+<section class="scene" data-title="Part 5 — The transformer: attention in layers">
+  <p class="kicker c-dl">Part 5 · The transformer</p>
+  <h2>A transformer is a stack of identical layers</h2>
+  <div class="split">
+    <div>
+      <div class="layer-box">
+        <div class="layer-step"><b>1. Attention</b><span>words look at each other and share information: the meeting</span></div>
+        <div class="layer-step"><b>2. Thinking</b><span>each word works through what it gathered, on its own, using a small neural network like Topic 2's (called a <b>feed-forward</b> layer)</span></div>
+        <p class="small muted center">↻ then the next layer does it all again, on the updated words</p>
+      </div>
+    </div>
+    <div>
+      <p><b>This is Topic 1's assembly line, applied to text:</b></p>
+      <div class="flow">Layer 1:   which words go together?
+           ("the animal", "too tired")
+Layer 10:  who is doing what?
+           ("it" = the animal, the animal is tired)
+Layer 40:  what's going on overall?
+           (an animal too tired to cross a road)
+Layer 96:  → predict the next word</div>
+      <p class="small muted">Illustrative: real layers are much messier than this neat list, but earlier layers do tend to pick up grammar and word links, and later layers more abstract meaning.</p>
+    </div>
+  </div>
+  <div class="callout">For scale, <b>GPT-3 has 96 layers, with 96 attention heads in each</b>.</div>
+</section>
+
+<!-- ============================================================ 11. POSITIONS -->
+<section class="scene" data-title="Part 5 — Word order needs a hint">
+  <p class="kicker c-dl">Part 5 · The transformer</p>
+  <h2>Word order needs a hint</h2>
+  <p class="lead">Attention looks at all the words at once, so on its own it can't tell these apart: the same three words are in the room.</p>
+  <div class="grid2">
+    <div class="card"><p class="sentence">dog bites man</p><div class="chips" id="pos-a"></div></div>
+    <div class="card"><p class="sentence">man bites dog</p><div class="chips" id="pos-b"></div></div>
+  </div>
+  <div class="btn-row" id="pos-mode">
+    <button class="btn on" data-mode="bag">Without positions</button>
+    <button class="btn" data-mode="seat">With seat numbers</button>
+  </div>
+  <div id="pos-verdict" class="verdict"></div>
+  <div class="callout">So before the first layer, each word gets <b>its position added to its numbers</b>, like a seat number at the meeting: "I'm word 1", "I'm word 2". This is called <b class="c-dl">positional encoding</b>.</div>
+  <p class="prompt">Can you think of another sentence where changing the word order changes the meaning?
+    <span class="answer reveal">For example: "The cat chased the mouse" vs "The mouse chased the cat", or "Only I love you" vs "I love only you".</span></p>
+  <details class="deep">
+    <summary>Under the hood: how positions are added</summary>
+    <p>The original transformer added a pattern of sine waves to each word's numbers, a different pattern for each position. Many modern LLMs instead rotate each word's numbers by an amount that depends on its position (called <b>RoPE</b>, rotary position embedding). Either way, the goal is the same: give attention a sense of order.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 12. NO PEEKING -->
+<section class="scene" data-title="Part 5 — No peeking at the future">
+  <p class="kicker c-dl">Part 5 · The transformer</p>
+  <h2>For LLMs: no peeking at the future</h2>
+  <p class="lead">An LLM is trained to predict the next word. If words could look ahead, it could just look at the answer. So in an LLM, <b>each word can only pay attention to the words before it</b>.</p>
+  <div class="split">
+    <div class="card">
+      <p class="small muted">Click a word on the left to see which words it can look at.</p>
+      <table class="mask" id="mask"></table>
+      <div class="btn-row" id="mask-mode">
+        <button class="btn on" data-mode="llm">LLM: no peeking</button>
+        <button class="btn" data-mode="full">Translator: sees everything</button>
+      </div>
+    </div>
+    <div>
+      <p id="mask-text" class="big"></p>
+      <p class="prompt">Why can't "cross" look at "street"?
+        <span class="answer reveal">"Street" comes after "cross". During training, the model's job at "cross" is to predict the words that come next. If it could look at "street", it would be seeing part of the answer, so it would learn nothing useful.</span></p>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: encoders and decoders</summary>
+    <p>The original 2017 transformer had two halves: an <b>encoder</b>, which reads the whole input sentence with full attention, and a <b>decoder</b>, which writes the translation one word at a time with no-peeking attention. Most of today's LLMs (GPT, Claude, Llama) use only the decoder half. Blocking future words is called a <b>causal mask</b>.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 13. WHY IT WON -->
+<section class="scene" data-title="Part 6 — Why it took over">
+  <p class="kicker c-good">Part 6 · Why it took over</p>
+  <h2>2017: "Attention Is All You Need"</h2>
+  <p class="lead">A team at Google published the paper that introduced the transformer, for <b>translating between languages</b>. Within a few years, it had replaced almost everything else in language AI.</p>
+  <table class="t big-table">
+    <tr><th>Strength</th><th>Why it matters</th></tr>
+    <tr><td><b>Long-range links</b></td><td>Word 1 and word 500 connect directly. Nothing fades along a chain.</td></tr>
+    <tr><td><b>Parallel</b></td><td>All words are processed at once, which suits GPUs, so it trains far faster.</td></tr>
+    <tr><td><b>Scales</b></td><td>More layers, more data and more compute keep making it better: the recipe behind LLMs.</td></tr>
+    <tr><td><b>Not just text</b></td><td>The same design now handles images, audio and video (Topic 8).</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 14. THE COST -->
+<section class="scene" data-title="Part 6 — The one big cost">
+  <p class="kicker c-bad">Part 6 · The one big cost</p>
+  <h2>Every word looks at every other word, so the work adds up fast</h2>
+  <div class="split">
+    <div>
+      <div class="grids">
+        <div><div class="sq-grid" id="grid-10"></div><p class="small center"><b>10 words</b> → 100 comparisons</p></div>
+        <div><div class="sq-grid" id="grid-20"></div><p class="small center"><b>20 words</b> → 400 comparisons</p></div>
+      </div>
+      <p class="small muted center">Each square is one word comparing itself with one word.</p>
+    </div>
+    <div class="card">
+      <label class="small muted" for="cost-n">Length of the text:</label>
+      <input type="range" id="cost-n" min="0" max="6" step="1" value="2">
+      <div class="score" id="cost-words"></div>
+      <p id="cost-comp" class="big"></p>
+      <p id="cost-ratio" class="muted"></p>
+    </div>
+  </div>
+  <div class="takeaway" style="margin-top:20px"><b>Double the text and the attention work roughly quadruples.</b> That's a big reason every model has a limit on how much text it can read at once, called its <b class="c-llm">context window</b> (Topic 4).</div>
+  <p class="prompt">A context window grows from 1,000 words to 2,000. Roughly how much more attention work is that?
+    <span class="answer reveal">About <b>4 times</b> as much. Every word compares itself with every word: 1,000 × 1,000 = 1 million comparisons, and 2,000 × 2,000 = 4 million.</span></p>
+  <details class="deep">
+    <summary>Under the hood: "quadratic" cost</summary>
+    <p>The work grows with the <b>square</b> of the length (n × n), which is called <b>quadratic</b>. These counts are per attention head, per layer, so a real model multiplies them by its number of heads and layers. Researchers have many tricks to make attention cheaper or more memory-efficient, which is part of why context windows have grown from about 2,000 words to hundreds of thousands.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 15. MYTHS -->
+<section class="scene" data-title="Common misconceptions">
+  <p class="kicker">Myth-busting</p>
+  <h2>Four things people get wrong</h2>
+  <p class="prompt">True or false?</p>
+  <div class="grid2">
+    <div class="card flip"><div class="myth">❌ "Attention means the model understands, the way people do."</div><div class="fact">✅ Attention is weighted mixing of numbers. It's powerful, but whether that counts as "understanding" is a separate, open question.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "A transformer is a product, like ChatGPT."</div><div class="fact">✅ It's a <b>design</b> (an architecture). GPT, Claude, Gemini and Llama are all products built on it.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "The model reads left to right, like we do."</div><div class="fact">✅ During training, it processes <b>all the words at once</b>. LLMs only <i>write</i> one word at a time.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "The attention percentages show exactly why the model answered as it did."</div><div class="fact">✅ They're a useful clue, but many heads and layers mix together. They aren't a full explanation.</div><div class="hint">click to bust</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 16. QUIZ -->
+<section class="scene" data-title="Quiz">
+  <p class="kicker">Check your understanding</p>
+  <h2>Quick quiz</h2>
+  <p class="prompt">For each question, is the answer A, B or C?</p>
+  <div class="grid2">
+    <div>
+      <div class="quiz-q">
+        <p class="q">1. In "The animal didn't cross the street because it was too wide", what should "it" pay most attention to?</p>
+        <button class="btn opt">"animal"</button>
+        <button class="btn opt" data-correct>"street"</button>
+        <button class="btn opt">"cross"</button>
+        <p class="explain">"It" is looking for a thing that can be wide. "Street" matches on both counts.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">2. What were the problems with reading one word at a time?</p>
+        <button class="btn opt">It couldn't read punctuation</button>
+        <button class="btn opt">It needed too much training data</button>
+        <button class="btn opt" data-correct>Early words faded, and the work couldn't be done in parallel</button>
+        <p class="explain">Forgetting and slowness: the running summary blurred early words, and each word had to wait for the one before.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">3. What is a word's "key"?</p>
+        <button class="btn opt">What the word is looking for</button>
+        <button class="btn opt" data-correct>Its name tag: "this is what I am"</button>
+        <button class="btn opt">Its position in the sentence</button>
+        <p class="explain">The query is what a word is looking for; the key is its name tag; the value is the meaning it hands over.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">4. What does softmax do?</p>
+        <button class="btn opt" data-correct>Shares out 100% of attention, giving better matches a bigger share</button>
+        <button class="btn opt">Picks only the single best-matching word</button>
+        <button class="btn opt">Adds each word's position</button>
+        <p class="explain">Every word gets some share, and the shares always add up to 100%.</p>
+      </div>
+    </div>
+    <div>
+      <div class="quiz-q">
+        <p class="q">5. Who decides that pronouns should look for nouns?</p>
+        <button class="btn opt">Programmers write that rule</button>
+        <button class="btn opt" data-correct>Nobody: training discovers it</button>
+        <button class="btn opt">The person typing the question</button>
+        <p class="explain">The name tags and notes are made from weights, and training nudges those weights until useful patterns appear.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">6. Why does a transformer need positional encoding?</p>
+        <button class="btn opt">To make it faster</button>
+        <button class="btn opt">To count how many words there are</button>
+        <button class="btn opt" data-correct>Attention sees all words at once, with no sense of their order</button>
+        <p class="explain">Without positions, "dog bites man" and "man bites dog" look identical.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">7. Why can't a word in an LLM look at the words after it?</p>
+        <button class="btn opt" data-correct>It would see the answer it's being trained to predict</button>
+        <button class="btn opt">Future words aren't stored anywhere</button>
+        <button class="btn opt">It would make the model too slow</button>
+        <p class="explain">The model learns by predicting the next word, so looking ahead would be cheating.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">8. The text grows from 1,000 to 2,000 words. The attention work grows by about…</p>
+        <button class="btn opt">2 times</button>
+        <button class="btn opt" data-correct>4 times</button>
+        <button class="btn opt">1,000 times</button>
+        <p class="explain">Every word compares with every word: 1,000² = 1 million, 2,000² = 4 million.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 17. OPEN QUESTIONS -->
+<section class="scene" data-title="Check your understanding">
+  <p class="kicker">Check your understanding</p>
+  <h2>Answer in your own words</h2>
+  <p class="prompt">Think about each one first, then click the blurred answer.</p>
+  <div class="qa-list">
+    <div class="qa">
+      <p class="q">1. In "The trophy didn't fit in the suitcase because it was too big", what does "it" refer to? Which word told you, and how would attention help a model work that out?</p>
+      <p class="a reveal"><b>The trophy.</b> The clue is <b>"big"</b>: the thing that's too big to fit in is the trophy. With attention, "it" writes a "wanted" note for <i>a thing that's too big to fit</i>, checks every word's name tag, finds "trophy" matches best, and borrows mostly from "trophy".</p>
+    </div>
+    <div class="qa">
+      <p class="q">2. What were the two problems with reading one word at a time, left to right?</p>
+      <p class="a reveal"><b>Forgetting:</b> early words faded in the running summary. <b>Slowness:</b> each word had to wait for the one before, so the work couldn't be split across a GPU's cores.</p>
+    </div>
+    <div class="qa">
+      <p class="q">3. In your own words, what do the query, key and value do?</p>
+      <p class="a reveal"><b>Query:</b> what a word is looking for (your search request). <b>Key:</b> a word's name tag, "this is what I am" (the label on a book's spine). <b>Value:</b> the meaning a word hands over once it's chosen (what's inside the book).</p>
+    </div>
+    <div class="qa">
+      <p class="q">4. Why does a transformer need positional encoding? Give an example sentence where word order changes the meaning.</p>
+      <p class="a reveal">Attention sees all the words at once, so without positions it can't tell their order. Example: "dog bites man" vs "man bites dog": the same three words, opposite meanings.</p>
+    </div>
+    <div class="qa">
+      <p class="q">5. Why can't a word in an LLM pay attention to the words that come after it?</p>
+      <p class="a reveal">An LLM learns by predicting the next word. If it could look ahead, it would see the answer, so it would learn nothing useful.</p>
+    </div>
+    <div class="qa">
+      <p class="q">6. A model's context window grows from 1,000 words to 2,000 words. Roughly how much more attention work is that, and why?</p>
+      <p class="a reveal">About <b>4 times</b> as much. Every word compares itself with every word, so the work grows with the square of the length: 1 million comparisons become 4 million.</p>
+    </div>
+    <div class="qa">
+      <p class="q">7. What's the difference between a word's name tag (key) and its meaning (value)?</p>
+      <p class="a reveal">The name tag is what a word <b>advertises</b>, so other words can find it. The meaning is what it <b>hands over</b> once they have. Like a dating-app headline vs the actual person.</p>
+    </div>
+    <div class="qa">
+      <p class="q">8. In "The trophy didn't fit in the suitcase because it was too small", which word should "it" pay most attention to, and why?</p>
+      <p class="a reveal"><b>"Suitcase".</b> The thing that's too small to hold something is the suitcase. Changing one word, "big" to "small", moves the attention, just like "tired" and "wide".</p>
+    </div>
+    <div class="qa">
+      <p class="q">9. "Street" got a match score of 1 for "it was too tired", not 0. Why did it get any score at all?</p>
+      <p class="a reveal">It <b>half-matched</b>. "It" was looking for a thing that can be tired. "Street" <i>is</i> a thing, so it scored on that, but it can't be tired, so it scored nothing there. That's why "animal" (which matches both) still won.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 18. TAKEAWAY -->
+<section class="scene" data-title="Takeaway">
+  <p class="kicker">If you remember one thing</p>
+  <div class="takeaway">
+    A transformer reads by letting <b class="c-dl">every word look at every other word</b> and decide how much each one matters: that's <b class="c-dl">attention</b>.<br>
+    It repeats this across many layers, and all the attention patterns are <b>learned, not programmed</b>.
+  </div>
+  <p class="prompt" style="margin-top:28px">Can you explain attention in your own words?
+    <span class="answer reveal">For example: "Each word works out what it's looking for, checks every other word to see how well it matches, shares out its attention by how good the match is, and then borrows meaning from the words it paid attention to."</span></p>
+  <p class="muted" style="margin-top:20px">That's the end of <b>L1 · Foundations</b>. Next is L2: large language models.</p>
+  <p><a class="btn primary next-link" href="../l2/04-inside-an-llm.html">L2 · Topic 4: Inside an LLM →</a></p>
+</section>
+
+<script src="../assets/workshop.js"></script>
+<script src="03-transformers-attention.js"></script>
+</body>
+</html>

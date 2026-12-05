@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Workshop</title>
+<link rel="stylesheet" href="assets/workshop.css">
+<style>
+  .topic { display: flex; gap: 16px; align-items: baseline; text-decoration: none; color: var(--text); }
+  .topic:hover { border-color: var(--accent); }
+  .topic .n { font-weight: 800; color: var(--accent); min-width: 2.2em; }
+  .topic.soon { opacity: 0.45; pointer-events: none; }
+  .topic .status { margin-left: auto; font-size: 0.7rem; color: var(--muted); }
+  .list { display: grid; gap: 12px; margin-bottom: 36px; }
+</style>
+</head>
+<body>
+<section class="scene" style="justify-content:flex-start">
+  <p class="kicker">Interactive workshop</p>
+  <h1>Learning AI, one picture at a time</h1>
+  <p class="lead">Each topic is a series of full-screen scenes with live demos. Use ← → to move between scenes.</p>
+
+  <h2>L1 · Foundations</h2>
+  <div class="list">
+    <a class="card topic" href="l1/01-one-picture.html"><span class="n">1</span>AI, ML, Deep Learning &amp; LLMs: How They Fit Together<span class="status">ready</span></a>
+    <a class="card topic" href="l1/02-how-models-learn.html"><span class="n">2</span>How Models Learn<span class="status">ready</span></a>
+    <a class="card topic" href="l1/03-transformers-attention.html"><span class="n">3</span>Transformers &amp; Attention<span class="status">ready</span></a>
+  </div>
+
+  <h2>L2 · Large Language Models</h2>
+  <div class="list">
+    <a class="card topic soon"><span class="n">4</span>Inside an LLM: Tokens, Context &amp; Next-Word Prediction</a>
+    <a class="card topic soon"><span class="n">5</span>How LLMs Are Trained: Pretraining, Fine-Tuning &amp; RLHF</a>
+    <a class="card topic soon"><span class="n">6</span>Embeddings: Meaning as Numbers</a>
+    <a class="card topic soon"><span class="n">7</span>Choosing a Model: Open vs Closed, Big vs Small</a>
+    <a class="card topic soon"><span class="n">8</span>Multimodal AI: Beyond Text</a>
+  </div>
+</section>
+</body>
+</html>

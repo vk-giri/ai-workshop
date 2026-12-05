@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 · Topic 2 — How Models Learn</title>
+<link rel="stylesheet" href="../assets/workshop.css">
+<link rel="stylesheet" href="02-how-models-learn.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="home" href="../index.html">◆ AI Workshop</a>
+  <span>L1 · Topic 2 — How Models Learn</span>
+  <span class="spacer"></span>
+  <span data-counter></span>
+</div>
+<div class="progress"></div>
+
+<!-- ============================================================ 1. TITLE -->
+<section class="scene" data-title="Title">
+  <p class="kicker">L1 · Foundations · Topic 2</p>
+  <h1>How models learn</h1>
+  <p class="lead">In Topic 1, a network started out random and got "nudged" millions of times until it was right. This topic explains what that nudging actually is.</p>
+  <ol class="parts">
+    <li><b>Data</b><span>what the model learns from</span></li>
+    <li><b>The neural network</b><span>what's actually being adjusted</span></li>
+    <li><b>Training</b><span>how it adjusts itself</span></li>
+    <li><b>When learning goes wrong</b><span>overfitting and underfitting</span></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 2. THE LOOP -->
+<section class="scene" data-title="The whole topic in one loop">
+  <p class="kicker">The big picture</p>
+  <h2>Learning is one loop, repeated millions of times</h2>
+  <div class="split">
+    <div>
+      <div class="loop-steps" id="loop-steps">
+        <div class="loop-step" data-step="0"><span class="n">1</span><b>Guess</b><span class="muted">the model makes a prediction</span></div>
+        <div class="loop-step" data-step="1"><span class="n">2</span><b>Measure</b><span class="muted">how wrong was it? (one number)</span></div>
+        <div class="loop-step" data-step="2"><span class="n">3</span><b>Blame</b><span class="muted">which internal numbers caused the mistake, and by how much?</span></div>
+        <div class="loop-step" data-step="3"><span class="n">4</span><b>Nudge</b><span class="muted">adjust each one a tiny bit in the direction that helps</span></div>
+      </div>
+      <p class="muted center">↻ then back to step 1, with the next example</p>
+    </div>
+    <div class="card">
+      <h3>Example: a photo of a cat</h3>
+      <div id="loop-text" class="loop-text"></div>
+      <p class="small muted">How sure the model is that it's a cat:</p>
+      <div class="meter"><div id="loop-meter"></div></div>
+      <p class="mono small" id="loop-round"></p>
+      <div class="btn-row">
+        <button class="btn primary" id="loop-next">Next step ▶</button>
+        <button class="btn" id="loop-reset">Start again</button>
+      </div>
+    </div>
+  </div>
+  <div class="callout">Everything else in this topic explains one of these four steps.</div>
+</section>
+
+<!-- ============================================================ 3. DATA -->
+<section class="scene" data-title="Part 1 — Data: examples with answers">
+  <p class="kicker c-ml">Part 1 · Data</p>
+  <h2>To learn, a model needs examples with the right answers</h2>
+  <table class="t big-table">
+    <tr><th>Input</th><th>Right answer (the <span class="c-ml">label</span>)</th></tr>
+    <tr><td>Email text</td><td>spam / not spam</td></tr>
+    <tr><td>Photo</td><td>cat / dog</td></tr>
+    <tr><td>Sign-in details</td><td>risky / normal</td></tr>
+  </table>
+  <div class="callout">The right answer attached to each example is called the <b class="c-ml">label</b>. Training data is thousands, or millions, of these pairs.</div>
+  <details class="deep">
+    <summary>Under the hood: where the labels come from</summary>
+    <p>Often, people label examples by hand: the 14 million images in ImageNet were labelled by crowd workers. Sometimes the label comes free. In a sentence, the "right answer" for each word is simply the next word, which is already in the text. That's called <b>self-supervised learning</b>, and it's how LLMs can learn from huge amounts of text without anyone labelling it (more in L2).</p>
+  </details>
+</section>
+
+<!-- ============================================================ 4. SPLIT -->
+<section class="scene" data-title="Split the data three ways">
+  <p class="kicker c-ml">Part 1 · Data</p>
+  <h2>Never train on all your data</h2>
+  <p class="lead">You split it, the way you'd prepare a student for an exam.</p>
+  <div class="splitbar" aria-hidden="true">
+    <div class="seg train" style="flex:80">Training · 80%</div>
+    <div class="seg val" style="flex:10">Validation<br>10%</div>
+    <div class="seg test" style="flex:10">Test<br>10%</div>
+  </div>
+  <table class="t">
+    <tr><th>Part</th><th>Share</th><th>Student analogy</th><th>What it's for</th></tr>
+    <tr><td class="c-ml"><b>Training set</b></td><td>~80%</td><td>The textbook and homework</td><td>The model learns from this</td></tr>
+    <tr><td class="c-dl"><b>Validation set</b></td><td>~10%</td><td>Practice exams</td><td>Checking progress during training, and tuning settings</td></tr>
+    <tr><td class="c-llm"><b>Test set</b></td><td>~10%</td><td>The real final exam</td><td>Used <b>once</b>, at the end, for an honest score</td></tr>
+  </table>
+  <p class="prompt">Why keep the test set hidden until the very end?</p>
+  <div class="callout reveal">If the student has already seen the exam questions, a perfect score proves nothing. A model is the same: it must be scored on examples it has <b>never seen</b>.</div>
+</section>
+
+<!-- ============================================================ 5. DATA QUALITY -->
+<section class="scene" data-title="Data quality">
+  <p class="kicker c-ml">Part 1 · Data</p>
+  <h2>The model learns whatever is in the data, including the wrong things</h2>
+  <div class="grid3">
+    <div class="card"><h3>Garbage in, garbage out</h3>If 10% of your "spam" labels are wrong, the model learns those mistakes too.</div>
+    <div class="card"><h3>Bias in, bias out</h3>A hiring model trained on 10 years of decisions that favoured one group learns to favour that group. Nobody programmed the bias in. It was in the examples.</div>
+    <div class="card"><h3>Missing cases</h3>If your photos never include cats at night, the model will struggle with cats at night.</div>
+  </div>
+  <div class="takeaway" style="margin-top:26px">A model can only be as good as its examples. <b>The data is the teacher.</b></div>
+  <details class="deep">
+    <summary>Under the hood: a real example of "bias in, bias out"</summary>
+    <p>In 2018, Reuters reported that Amazon had scrapped an experimental recruiting tool after finding it marked down CVs that included the word "women's", as in "women's chess club captain". It had learned from ten years of CVs sent to the company, most of them from men.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 6. NEURON -->
+<section class="scene" data-title="A neuron is a tiny calculator">
+  <p class="kicker c-dl">Part 2 · The neural network</p>
+  <h2>A neuron is a tiny calculator</h2>
+  <div class="flow">inputs × weights  →  add up  →  squash  →  output</div>
+  <div class="split" style="margin-top:20px">
+    <div class="card dl">
+      <h3>The spam neuron</h3>
+      <div id="neuron"></div>
+      <div class="mono small muted" id="neuron-total" style="margin-top:12px"></div>
+      <div class="score" id="neuron-out"></div>
+      <div class="meter"><div id="neuron-meter"></div></div>
+    </div>
+    <div>
+      <p class="big">The <b>weights</b> are the knobs.</p>
+      <ul class="roomy">
+        <li><b class="c-good">Big positive weight:</b> this input pushes towards "yes"</li>
+        <li><b class="c-bad">Big negative weight:</b> this input pushes towards "no"</li>
+        <li><b>Weight near 0:</b> ignore this input</li>
+      </ul>
+      <p class="prompt">What happens to the answer if you set a weight to 0?
+        <span class="answer reveal">That input stops mattering. Anything × 0 = 0, so it adds nothing to the total, whatever its value. Try it: set the "has a link?" weight to 0, and ticking or unticking the box no longer changes the answer.</span></p>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: the bias</summary>
+    <p>Real neurons also have a <b>bias</b>: one extra knob that shifts the total up or down before squashing, whatever the inputs are. It sets the neuron's starting point, like a default lean towards "yes" or "no".</p>
+  </details>
+</section>
+
+<!-- ============================================================ 6b. SQUASH -->
+<section class="scene" data-title="How the squash works">
+  <p class="kicker c-dl">Part 2 · The neural network</p>
+  <h2>The squash: turning any total into a percentage</h2>
+  <p class="lead">The total can be any number: −7, 0.9, 12. But the answer has to be a percentage between 0% and 100%. The squash does that conversion.</p>
+  <div class="split">
+    <div>
+      <canvas id="squash" width="640" height="340" aria-label="The squash curve: total on the horizontal axis, percentage on the vertical axis"></canvas>
+      <label class="small muted" for="squash-t">Drag the total:</label>
+      <input type="range" id="squash-t" min="-6" max="6" step="0.1" value="0.9">
+      <div class="score" id="squash-out"></div>
+    </div>
+    <div>
+      <table class="t">
+        <tr><th>Total</th><th>After the squash</th><th>Means</th></tr>
+        <tr><td class="num">−4</td><td class="num">2%</td><td>Almost certainly <b>no</b></td></tr>
+        <tr><td class="num">−1</td><td class="num">27%</td><td>Leaning no</td></tr>
+        <tr><td class="num">0</td><td class="num">50%</td><td><b>Can't tell</b></td></tr>
+        <tr><td class="num">0.9</td><td class="num">71%</td><td>Leaning yes</td></tr>
+        <tr><td class="num">4</td><td class="num">98%</td><td>Almost certainly <b>yes</b></td></tr>
+      </table>
+      <ul class="roomy" style="margin-top:16px">
+        <li><b>Total of 0:</b> the evidence is balanced, so 50%.</li>
+        <li><b>Bigger total:</b> closer to 100%, but never quite reaching it.</li>
+        <li><b>More negative total:</b> closer to 0%, but never quite reaching it.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">It's an S-shaped curve. Near the middle, small changes in the total move the answer a lot. Far out, the model is already sure, so extra evidence barely changes it: 98% only creeps towards 99%.</div>
+  <details class="deep">
+    <summary>Under the hood: the formula, and other squashes</summary>
+    <p>This squash is called the <b>sigmoid</b>: percentage = 1 ÷ (1 + e<sup>−total</sup>), where e ≈ 2.718. For a total of 0.9: 1 ÷ (1 + 2.718<sup>−0.9</sup>) = 1 ÷ (1 + 0.41) = 0.71, so 71%. The general name for a squash is an <b>activation function</b>. Hidden layers in modern networks mostly use a simpler one called <b>ReLU</b>: "if the total is negative, output 0; otherwise pass it through unchanged".</p>
+  </details>
+</section>
+
+<!-- ============================================================ 7. NETWORK -->
+<section class="scene" data-title="A network is many neurons in layers">
+  <p class="kicker c-dl">Part 2 · The neural network</p>
+  <h2>A network is many neurons, in layers</h2>
+  <div class="split">
+    <div>
+      <svg id="net" viewBox="0 0 560 380" role="img" aria-label="A small neural network: 4 inputs, two hidden layers of 5 neurons, 1 output"></svg>
+      <div class="btn-row"><button class="btn" id="net-random">Randomise the weights</button></div>
+      <p class="small muted">Every line is one weight (one knob). <span class="c-good">Green</span> pushes towards yes, <span class="c-bad">red</span> towards no, and thicker means stronger. This little network has <b id="net-count">50</b> of them.</p>
+    </div>
+    <div>
+      <ul class="roomy">
+        <li><b>Input layer:</b> the raw numbers, like pixels.</li>
+        <li><b>Hidden layers:</b> where edges, shapes and parts get found (Topic 1). "Hidden" because nobody sets what they do. They work it out themselves.</li>
+        <li><b>Output layer:</b> the answer.</li>
+      </ul>
+      <table class="t">
+        <tr><th>Model</th><th>Weights ("parameters")</th></tr>
+        <tr><td>The spam neuron</td><td class="num">3</td></tr>
+        <tr><td>This little network</td><td class="num">50</td></tr>
+        <tr><td>A small image network</td><td class="num">~1 million</td></tr>
+        <tr><td>GPT-3 (2020)</td><td class="num">175 billion</td></tr>
+      </table>
+      <p class="muted">All of them learn the same way. The only difference is scale.</p>
+    </div>
+  </div>
+  <div class="takeaway" style="margin-top:22px"><b>A model's knowledge lives entirely in its weights.</b> Training a model just means finding good values for all of them. The structure never changes; only the knob positions move.</div>
+  <details class="deep">
+    <summary>Under the hood: weights vs parameters</summary>
+    <p>Strictly, a model's "parameters" are its weights <b>plus</b> its biases (one per neuron). People often say "weights" for both. Either way, they're all numbers that training adjusts.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 8. WHO DECIDES -->
+<section class="scene" data-title="Who decides what?">
+  <p class="kicker c-dl">Part 2 · The neural network</p>
+  <h2>Humans build the house. Training decides what happens in each room.</h2>
+  <table class="t">
+    <tr><th></th><th>House</th><th>Neural network</th><th>Who decides?</th></tr>
+    <tr><td><b>The blueprint</b></td><td>How many floors and rooms, where the walls go</td><td>How many layers, how many neurons in each, how they connect</td><td class="c-ml"><b>Humans</b></td></tr>
+    <tr><td><b>The materials</b></td><td>What it's built from</td><td>The training data (Part 1)</td><td class="c-ml"><b>Humans</b></td></tr>
+    <tr><td><b>What happens in each room</b></td><td>Who lives there and what they do</td><td>What pattern each neuron detects</td><td class="c-dl"><b>Nobody. Training produces it.</b></td></tr>
+  </table>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Before training</h3>
+      <p>Humans build an <b>empty structure</b> and fill every weight with <b>random numbers</b>. At this point it's useless: show it a cat and it says <i>"toaster, 43%"</i>.</p>
+    </div>
+    <div class="card dl">
+      <h3>After millions of nudges</h3>
+      <ul class="mono small">
+        <li>neuron #4,012 fires on vertical edges</li>
+        <li>neuron #88,301 fires on cat ears</li>
+        <li>neuron #1,200,577 fires on whiskers</li>
+      </ul>
+      <p>Nobody wrote "neuron #88,301, detect cat ears". It ended up that way because detecting cat ears helped reduce the error.</p>
+    </div>
+  </div>
+  <div class="callout good"><b>Proof that nobody programmed it:</b> researchers often <b>can't tell what a neuron does</b> until they test it, by showing it thousands of images and watching which ones make it fire. There's a whole research field for this, called <b>interpretability</b>. If humans had programmed the neurons, nobody would need to investigate.</div>
+</section>
+
+<!-- ============================================================ 9. LOSS -->
+<section class="scene" data-title="Step 2 — measure: the loss">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>Measure: one number for "how wrong"</h2>
+  <p class="lead">After each guess, training needs one number that says how wrong the model was. It's called the <b class="c-llm">loss</b> (or the error).</p>
+  <div class="split">
+    <div class="card llm">
+      <h3>The photo is a cat. The model says…</h3>
+      <input type="range" id="loss-p" min="1" max="99" value="90" aria-label="How sure the model is that it's a cat">
+      <div class="score" id="loss-say"></div>
+      <p class="small muted">The loss:</p>
+      <div class="meter"><div id="loss-meter"></div></div>
+      <div class="mono" id="loss-val"></div>
+    </div>
+    <div>
+      <ul class="roomy big">
+        <li>Model says <b>90% cat</b>, and it is a cat → <span class="c-good">small loss</span></li>
+        <li>Model says <b>10% cat</b>, and it is a cat → <span class="c-bad">big loss</span></li>
+      </ul>
+      <div class="takeaway">The whole goal of training: <b>make the loss as small as possible.</b></div>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: how the loss is calculated</summary>
+    <p>For answers like "cat or not", the usual loss is <b>cross-entropy</b>: loss = −log(the probability given to the right answer). At 90% it's 0.11, at 10% it's 2.3, and at 1% it's 4.6, so confident wrong answers are punished hardest. For number answers, like the temperature demo later, the usual loss is the <b>mean squared error</b>: the average of (guess − right answer)².</p>
+  </details>
+</section>
+
+<!-- ============================================================ 12. BACKPROP -->
+<section class="scene" data-title="Step 3 — blame: backpropagation">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>Blame: who caused the mistake?</h2>
+  <p class="lead">With millions of weights, how do you know which ones caused the error? Think of a restaurant that gets a bad review.</p>
+  <div class="split">
+    <div class="card">
+      <h3 id="rest-review">A review has just come in…</h3>
+      <div id="rest-blame" class="blame">
+        <div class="blame-row">
+          <div><b>Head chef</b><span class="muted small">added a lot of salt</span></div>
+          <div class="bar"><div style="--w:85%"></div></div>
+          <p class="why c-bad">Mostly their fault → big adjustment</p>
+        </div>
+        <div class="blame-row">
+          <div><b>Sous-chef</b><span class="muted small">made the stock slightly salty</span></div>
+          <div class="bar"><div style="--w:25%"></div></div>
+          <p class="why c-llm">Partly their fault → small adjustment</p>
+        </div>
+        <div class="blame-row">
+          <div><b>Carrot chopper</b><span class="muted small">chopped the carrots</span></div>
+          <div class="bar"><div style="--w:0%"></div></div>
+          <p class="why c-good">Not their fault → no change</p>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn primary" id="rest-go">Read the review</button></div>
+    </div>
+    <div>
+      <p>The manager traces the problem back. Everyone adjusts <b>in proportion to their share of the blame</b>.</p>
+      <p><b class="c-llm">Backpropagation</b> does exactly this. It starts from the error at the output and works <b>backwards</b> through the layers, calculating how much each weight contributed. Then the next step, the <b>nudge</b>, moves each weight by its share.</p>
+    </div>
+  </div>
+  <div class="flow">FORWARD:   input  →  layer 1  →  layer 2  →  layer 3  →  guess "dog"   ✗
+BACKWARD:  blame  ←  layer 1  ←  layer 2  ←  layer 3  ←  "should be cat"</div>
+  <details class="deep">
+    <summary>Under the hood: how backpropagation works out the blame</summary>
+    <p>It uses the <b>chain rule</b> from calculus: how much the loss changes when you wiggle a weight deep inside the network is the product of the effects along the path from that weight to the output. Clever bookkeeping lets it calculate the blame for <i>every</i> weight in one backward pass, which costs about the same as the forward pass. The method was popularised for neural networks in 1986 by Rumelhart, Hinton and Williams.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 10a. WHERE THE MOUNTAIN COMES FROM -->
+<section class="scene" data-title="Where the loss curve comes from">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>One knob, many settings, one loss for each</h2>
+  <p class="lead">Take the simplest model there is: a temperature converter with <b>one knob</b>, <b>w</b>. It guesses <span class="mono">°F = w × °C</span>. Each knob setting gives different guesses, and so a different loss: how wrong it is, on average.</p>
+  <div class="split">
+    <div>
+      <canvas id="lc" width="640" height="360" aria-label="Loss for each knob setting, plotted as you try them"></canvas>
+      <label class="small muted" for="lc-w">Turn the knob (w):</label>
+      <input type="range" id="lc-w" min="0" max="5" step="0.1" value="0.5">
+      <div class="btn-row"><button class="btn primary" id="lc-plot">Plot this setting</button><button class="btn" id="lc-all">Plot every setting</button><button class="btn" id="lc-clear">Clear</button></div>
+    </div>
+    <div class="card llm">
+      <h3>With w = <span id="lc-wv" class="mono"></span></h3>
+      <table class="t small" id="lc-table"></table>
+      <p id="lc-loss" class="big" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+  <div class="callout">Plot the loss for <b>every</b> knob setting and you get a curve: a valley. The <b>bottom of the valley</b> is the best setting, the one where the model is least wrong. Training's job is to find it.</div>
+  <details class="deep">
+    <summary>Under the hood: how this loss is calculated</summary>
+    <p>For each example, take the guess minus the right answer, square it, and average over all the examples: the <b>mean squared error</b>. Squaring makes every error positive and punishes big misses more. The bottom of this valley is around w = 2.9, not 1.8, because the one-knob model has no way to add the +32 (more on that in the Celsius demo).</p>
+  </details>
+</section>
+
+<!-- ============================================================ 10. GRADIENT DESCENT -->
+<section class="scene" data-title="Step 4 — nudge: gradient descent">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>Nudge: walking downhill in thick fog</h2>
+  <div class="split">
+    <div>
+      <canvas id="mtn" width="640" height="380" aria-label="A ball walking down a loss curve"></canvas>
+      <div class="btn-row">
+        <button class="btn primary" id="mtn-step">Take a step</button>
+        <button class="btn" id="mtn-run">Walk 20 steps</button>
+        <button class="btn" id="mtn-reset">Start again</button>
+        <label class="check"><input type="checkbox" id="mtn-fog" checked> Fog</label>
+      </div>
+      <div class="btn-row" id="mtn-rates">
+        <span class="muted small rate-label">Step size:</span>
+        <button class="btn" data-lr="0.08">Too small</button>
+        <button class="btn on" data-lr="0.6">Just right</button>
+        <button class="btn" data-lr="2">Too big</button>
+      </div>
+      <p class="mono small" id="mtn-status"></p>
+    </div>
+    <div>
+      <p>That valley is the one we just plotted. But in real training, <b>nobody can plot it</b>: with billions of knobs, trying every setting would take forever. It's like standing on a mountain in thick fog. You can't see the valley, but you <b>can feel the slope under your feet</b>. So you:</p>
+      <ol class="roomy">
+        <li>Feel which way is downhill</li>
+        <li>Take one step that way</li>
+        <li>Repeat</li>
+      </ol>
+      <p>You reach the bottom without ever seeing the whole mountain. That's <b class="c-llm">gradient descent</b>. The <b>gradient</b> is just the slope: which way makes the loss go down, and how steeply.</p>
+    </div>
+  </div>
+  <div class="callout">The real mountain has <b>one direction per weight</b>: 175 billion of them for GPT-3. Nobody can picture that, but the maths is the same. For each weight, ask "does nudging it up or down reduce the loss?" and nudge it a little that way.</div>
+</section>
+
+<!-- ============================================================ 11. LEARNING RATE -->
+<section class="scene" data-title="The step size: learning rate">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>How big a step? The learning rate</h2>
+  <table class="t big-table">
+    <tr><th>Learning rate</th><th>On the mountain</th><th>What happens</th></tr>
+    <tr><td><b>Too big</b></td><td>Giant leaps</td><td>You jump right over the valley, bounce around, and never settle</td></tr>
+    <tr><td><b>Too small</b></td><td>Tiny shuffles</td><td>You get there eventually, but it takes forever</td></tr>
+    <tr><td><b>Just right</b></td><td>Steady steps</td><td>You reach the bottom efficiently</td></tr>
+  </table>
+  <div class="callout">The learning rate is <b>chosen by humans</b>, not learned. Add it to the "Who decides what?" list from Part 2: humans pick the blueprint, the data <b>and</b> the step size. Settings that humans choose like this are called <b class="c-llm">hyperparameters</b>. Picking good ones is part of the craft.</div>
+</section>
+
+<!-- ============================================================ 13. LOOP NAMES -->
+<section class="scene" data-title="The loop, with its real names">
+  <p class="kicker c-llm">Part 3 · Training</p>
+  <h2>The loop, with its real names</h2>
+  <table class="t big-table">
+    <tr><th>Loop step</th><th>Technical name</th></tr>
+    <tr><td>1. Guess</td><td><b>Forward pass</b></td></tr>
+    <tr><td>2. Measure</td><td><b>Loss</b></td></tr>
+    <tr><td>3. Blame</td><td><b>Backpropagation</b></td></tr>
+    <tr><td>4. Nudge</td><td><b>Gradient descent</b> (step size = learning rate)</td></tr>
+  </table>
+  <div class="callout">One pass through the whole training set is called an <b class="c-llm">epoch</b>. Training usually runs for many epochs, so the model sees every example many times.</div>
+  <details class="deep">
+    <summary>Under the hood: batches</summary>
+    <p>In practice, the weights aren't nudged after every single example, or only after all of them. Training takes a small random <b>batch</b> (say 32 or 1,024 examples), averages the blame across the batch, and nudges once. This is called <b>stochastic gradient descent</b>. "Stochastic" means random, because the batches are picked at random.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 14. CELSIUS DEMO -->
+<section class="scene" data-title="Demo — learning Celsius to Fahrenheit">
+  <p class="kicker c-llm">Part 3 · Training · live demo</p>
+  <h2>Watch a model learn Celsius → Fahrenheit</h2>
+  <p class="lead">Nobody tells it the formula. It starts with a <b>random guess for the knob: w = 0.5</b>, so it thinks °F = 0.5 × °C. (The two-knob model also starts with <b>b = 0</b>.) Then it learns from five examples, one at a time.</p>
+  <div class="split">
+    <div>
+      <canvas id="cf-plot" width="640" height="400" aria-label="The five examples and the model's current line"></canvas>
+      <div class="btn-row" id="cf-models">
+        <button class="btn on" data-knobs="1">One knob: F = w × C</button>
+        <button class="btn" data-knobs="2">Two knobs: F = w × C + b</button>
+      </div>
+    </div>
+    <div>
+      <div class="card llm">
+        <p class="small muted" style="margin:0">What the model currently believes:</p>
+        <div class="cf-formula mono" id="cf-formula"></div>
+        <p class="small muted" style="margin:4px 0 0">The real formula, which it's never told: <span class="mono">F = 1.80 × C + 32</span></p>
+        <p id="cf-err"></p>
+        <p id="cf-why" class="small"></p>
+        <div class="btn-row">
+          <button class="btn primary" id="cf-step">One round</button>
+          <button class="btn" id="cf-100">100 rounds</button>
+          <button class="btn" id="cf-reset">Start again</button>
+        </div>
+      </div>
+      <table class="t small cf-log" id="cf-log"></table>
+      <p class="prompt">Will the one-knob model ever get 0°C right?
+        <span class="answer reveal">Never. Its formula is w × 0 = 0°F, whatever the knob is set to, but the right answer is 32°F. It needs a second knob for the +32. That's underfitting.</span></p>
+    </div>
+  </div>
+  <div class="callout" id="cf-note"></div>
+</section>
+
+<!-- ============================================================ 15. OVERFITTING -->
+<section class="scene" data-title="Overfitting — memorising instead of understanding">
+  <p class="kicker c-bad">Part 4 · When learning goes wrong</p>
+  <h2>Overfitting: memorising instead of understanding</h2>
+  <p class="lead">Two students study the <b>same 10 practice questions</b>, then sit a real exam with <b>different</b> questions.</p>
+  <table class="t big-table">
+    <tr><th></th><th>Student A: the memoriser</th><th>Student B: the understander</th></tr>
+    <tr><td>How they study</td><td>Memorises the 10 answers word for word</td><td>Learns <i>why</i> each answer is right</td></tr>
+    <tr><td>Practice questions</td><td class="num c-good">100%</td><td class="num">85%</td></tr>
+    <tr><td>Real exam</td><td class="num c-bad">40%</td><td class="num c-good">85%</td></tr>
+  </table>
+  <div class="callout warn">Student A looked brilliant in practice and failed the real exam. <b>That's overfitting:</b> great on the examples it studied, bad on anything new.</div>
+</section>
+
+<!-- ============================================================ 16. TUESDAY -->
+<section class="scene" data-title="Overfitting — the Tuesday spam filter">
+  <p class="kicker c-bad">Part 4 · When learning goes wrong</p>
+  <h2>What a memorising model looks like</h2>
+  <p class="lead">By coincidence, <b>every spam email in the training data was sent on a Tuesday</b>.</p>
+  <p class="prompt">What will a memorising model do with spam sent on a Wednesday?</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="c-bad">The memorising model</h3>
+      <p>Learns <b>"Tuesday = spam"</b>. Gets 100% on the training data.</p>
+      <p class="reveal">Then real spam arrives on a <b>Wednesday</b> and gets through, while your colleague's Tuesday lunch invite gets blocked.</p>
+    </div>
+    <div class="card dl">
+      <h3 class="c-good">The understanding model</h3>
+      <p>Learns <b>"suspicious links + urgent money language = spam"</b>.</p>
+      <p class="reveal">Works on any day of the week.</p>
+    </div>
+  </div>
+  <div class="callout">The memorising model learned a <b>coincidence</b> in the data instead of the real pattern.</div>
+</section>
+
+<!-- ============================================================ 17. CATCH IT -->
+<section class="scene" data-title="How to catch overfitting">
+  <p class="kicker c-bad">Part 4 · When learning goes wrong</p>
+  <h2>How you catch it: watch two scores</h2>
+  <div class="split">
+    <div class="card">
+      <h3>Training progress: <span id="fit-t-val" class="mono"></span></h3>
+      <input type="range" id="fit-t" min="0" max="100" value="10" aria-label="How long the model has been training">
+      <div class="score-row"><span>Practice score <span class="muted small">(the training data it learns from)</span></span><b id="fit-train" class="mono"></b></div>
+      <div class="meter"><div id="fit-train-bar"></div></div>
+      <div class="score-row"><span>Hidden-exam score <span class="muted small">(validation data it has never seen)</span></span><b id="fit-val" class="mono"></b></div>
+      <div class="meter"><div id="fit-val-bar"></div></div>
+      <div id="fit-status" class="verdict"></div>
+    </div>
+    <div>
+      <table class="t">
+        <tr><th>What you see</th><th>What it means</th></tr>
+        <tr><td>Both scores improving</td><td class="c-good">✅ It's learning. Keep going.</td></tr>
+        <tr><td>Practice score still improving, <b>hidden-exam score getting worse</b></td><td class="c-bad">⚠️ It's started memorising. <b>Stop training now.</b></td></tr>
+      </table>
+      <div class="callout">The moment the two scores start moving in <b>opposite directions</b> is when to stop.</div>
+    </div>
+  </div>
+  <details class="deep">
+    <summary>Under the hood: other cures for overfitting</summary>
+    <p>Stopping at the best point is called <b>early stopping</b>. Other common cures: <b>more data</b> (memorising millions of examples is much harder than memorising ten), a <b>simpler model</b> (fewer knobs to memorise with), and <b>regularisation</b>, which penalises extreme weights. A popular trick called <b>dropout</b> switches off random neurons during training, so no single neuron can memorise.</p>
+  </details>
+</section>
+
+<!-- ============================================================ 18. UNDERFITTING -->
+<section class="scene" data-title="Underfitting — too simple to learn">
+  <p class="kicker c-bad">Part 4 · When learning goes wrong</p>
+  <h2>Underfitting: too simple to learn the pattern at all</h2>
+  <p class="lead">The opposite problem. The model is bad on the practice questions <b>and</b> on the real exam.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Student C</h3>
+      <p>Only ever learned one rule: <b>"when in doubt, pick C."</b> Scores 25% on practice and 25% on the real exam.</p>
+      <p class="muted">Not memorising. There just isn't enough in their head to handle the subject.</p>
+    </div>
+    <div class="card llm">
+      <h3>Our one-knob Celsius model</h3>
+      <table class="t small" id="uf-table"></table>
+      <p class="small">The real formula needs two knobs: the 1.8 and the +32. This model has no knob for the +32, so however long it trains, its errors never shrink.</p>
+    </div>
+  </div>
+  <table class="t" style="margin-top:20px">
+    <tr><th>Common cause</th><th>Example</th><th>Fix</th></tr>
+    <tr><td><b>Model too simple</b></td><td>One knob, when the pattern needs two</td><td>Give it more knobs (a bigger model)</td></tr>
+    <tr><td><b>Missing information</b></td><td>Predicting house prices from <b>only the colour of the front door</b></td><td>Better inputs: size, location, number of rooms</td></tr>
+    <tr><td><b>Not trained long enough</b></td><td>Stopped after 5 rounds of nudging</td><td>Train for longer</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 19. SIDE BY SIDE -->
+<section class="scene" data-title="All three side by side">
+  <p class="kicker c-bad">Part 4 · When learning goes wrong</p>
+  <h2>Underfitting, good fit, overfitting</h2>
+  <table class="t big-table">
+    <tr><th></th><th>Like…</th><th>Practice</th><th>Real exam</th><th>Problem</th><th>Fix</th></tr>
+    <tr><td class="c-llm"><b>Underfitting</b></td><td>Student C, "always pick C"</td><td class="c-bad">Bad</td><td class="c-bad">Bad</td><td>Too simple to learn</td><td>Bigger model, better inputs, more training</td></tr>
+    <tr><td class="c-good"><b>Good fit</b></td><td>Student B, understands</td><td class="c-good">Good</td><td class="c-good">Good</td><td>None</td><td>Use it</td></tr>
+    <tr><td class="c-bad"><b>Overfitting</b></td><td>Student A, memoriser</td><td class="c-good">Great</td><td class="c-bad">Bad</td><td>Memorised coincidences</td><td>More data, simpler model, stop earlier</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:22px">
+    <div class="callout">
+      <b>The quick rule</b><br>
+      Bad at everything → <b>underfitting</b> (too simple).<br>
+      Great at practice, bad at new things → <b>overfitting</b> (memorising).
+    </div>
+    <div class="card">
+      <h3>A tailor making a suit</h3>
+      <ul>
+        <li><b>Underfitting:</b> one size fits all. It fits nobody well.</li>
+        <li><b>Overfitting:</b> tailored so tightly to one person, in one exact pose, that it rips when they sit down.</li>
+        <li><b>Good fit:</b> fits the person and still lets them move.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 20. GENERALISATION -->
+<section class="scene" data-title="The real goal: generalisation">
+  <p class="kicker">The real goal</p>
+  <h2>What actually matters: data it has never seen</h2>
+  <div class="takeaway">We don't care how well a model does on examples it has already seen. We care how it does on examples it has <b>never seen</b>. That's called <b class="c-good">generalisation</b>, and it's the whole point.</div>
+  <p class="big" style="margin-top:24px">That's why the test set stays hidden until the end: it's the only honest measure of generalisation.</p>
+</section>
+
+<!-- ============================================================ 21. MYTHS -->
+<section class="scene" data-title="Common misconceptions">
+  <p class="kicker">Myth-busting</p>
+  <h2>Five things people get wrong</h2>
+  <p class="prompt">True or false?</p>
+  <div class="grid2">
+    <div class="card flip"><div class="myth">❌ "The model stores its training data."</div><div class="fact">✅ It stores weights: patterns distilled from the data, not a copy of it. (It can sometimes memorise bits, which is overfitting.)</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "Training happens every time you use it."</div><div class="fact">✅ Training happens once, upfront, and it's expensive. Using a trained model is called <b>inference</b>, and its weights stay fixed. When you chat with an LLM, it isn't learning from you in that moment.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "Higher accuracy is always better."</div><div class="fact">✅ 99% on training data might just mean it memorised the examples. Only the score on unseen test data counts.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "Humans programmed what each neuron does."</div><div class="fact">✅ Humans build the empty structure (how many layers and neurons) and fill it with random numbers. Training then sets every weight. What each neuron ends up detecting, like edges, ears or whiskers, is discovered, not designed.</div><div class="hint">click to bust</div></div>
+    <div class="card flip"><div class="myth">❌ "If a model is bad, you fix it by tuning the weights."</div><div class="fact">✅ Humans never tune the weights: training already does that, millions of times. You change what training works <i>with</i>. Overfitting: more data, a simpler model, or stop earlier. Underfitting: a bigger model, better inputs, or train longer.</div><div class="hint">click to bust</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 22. QUIZ -->
+<section class="scene" data-title="Quiz">
+  <p class="kicker">Check your understanding</p>
+  <h2>Quick quiz</h2>
+  <p class="prompt">For each question, is the answer A, B or C?</p>
+  <div class="grid2">
+    <div>
+      <div class="quiz-q">
+        <p class="q">1. Where does a trained model's knowledge actually live?</p>
+        <button class="btn opt">In a database of its training examples</button>
+        <button class="btn opt" data-correct>In its weights</button>
+        <button class="btn opt">In rules its programmers wrote</button>
+        <p class="explain">Training only changes the weights. Everything the model "knows" is in those numbers.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">2. On the foggy mountain, what happens if the learning rate is too big?</p>
+        <button class="btn opt">It learns faster and better</button>
+        <button class="btn opt" data-correct>It jumps over the valley, bounces around and never settles</button>
+        <button class="btn opt">It stops learning completely</button>
+        <p class="explain">Giant leaps overshoot the bottom. Too small is the opposite problem: it gets there, but takes forever.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">3. A model scores 98% on practice data but 55% on new data. What's happening?</p>
+        <button class="btn opt">Underfitting</button>
+        <button class="btn opt" data-correct>Overfitting</button>
+        <button class="btn opt">A good fit</button>
+        <p class="explain">Great at practice, bad at new things: it has memorised. Fixes: more data, a simpler model, or stop training earlier.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">4. A model scores 50% on practice data and 50% on new data. What's happening?</p>
+        <button class="btn opt" data-correct>Underfitting</button>
+        <button class="btn opt">Overfitting</button>
+        <button class="btn opt">A good fit</button>
+        <p class="explain">Bad at everything means it's too simple to learn the pattern. Fixes: a bigger model, better inputs, or more training.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">5. Every spam email in the training data happened to be sent on a Tuesday, and the model learned "Tuesday = spam". Which problem is that?</p>
+        <button class="btn opt">Underfitting</button>
+        <button class="btn opt" data-correct>Overfitting: it learned a coincidence</button>
+        <button class="btn opt">Nothing wrong: it's 100% accurate</button>
+        <p class="explain">It's perfect on the training data and fails on new emails. It memorised a coincidence instead of the real pattern.</p>
+      </div>
+    </div>
+    <div>
+      <div class="quiz-q">
+        <p class="q">6. "ChatGPT learns from every conversation as you chat." True?</p>
+        <button class="btn opt">True: every message updates its weights</button>
+        <button class="btn opt" data-correct>False: chatting is inference, and the weights stay fixed</button>
+        <button class="btn opt">True, but only in long conversations</button>
+        <p class="explain">Training happens upfront. While you chat, the model is only using its weights, not changing them. A company may later use conversations to train a <i>new</i> version, but that's a separate training run.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">7. Why must the test set stay hidden until the very end?</p>
+        <button class="btn opt">It's too small to train on</button>
+        <button class="btn opt" data-correct>It's the only honest score on examples the model has never seen</button>
+        <button class="btn opt">Test data is lower quality</button>
+        <p class="explain">If the model (or the people tuning it) has seen the exam questions, a high score proves nothing.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">8. When building a neural network, what do humans decide?</p>
+        <button class="btn opt">What each neuron detects</button>
+        <button class="btn opt" data-correct>The structure (layers, neurons) and the learning rate</button>
+        <button class="btn opt">Every weight, by hand</button>
+        <p class="explain">Humans build the empty house. Training decides what happens in each room: every weight, and so what each neuron ends up detecting.</p>
+      </div>
+      <div class="quiz-q">
+        <p class="q">9. What does backpropagation do?</p>
+        <button class="btn opt">Makes the model's guess</button>
+        <button class="btn opt" data-correct>Works backwards from the error to work out how much each weight is to blame</button>
+        <button class="btn opt">Chooses the learning rate</button>
+        <p class="explain">It's the restaurant manager tracing the salty soup back to the head chef. Gradient descent then nudges each weight by its share.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 22b. OPEN QUESTIONS -->
+<section class="scene" data-title="Check your understanding">
+  <p class="kicker">Check your understanding</p>
+  <h2>Answer in your own words</h2>
+  <p class="prompt">Think about each one first, then click the blurred answer.</p>
+  <div class="qa-list">
+    <div class="qa">
+      <p class="q">1. In your own words, what is a "weight", and where does a model's knowledge actually live?</p>
+      <p class="a reveal">A weight is a <b>number on each connection</b> that says how strongly that input pushes the answer. Training sets it. All of a model's knowledge lives in its <b>weights</b>, tuned to specific values.</p>
+    </div>
+    <div class="qa">
+      <p class="q">2. Gradient descent and the foggy mountain: what happens if your learning rate is too big?</p>
+      <p class="a reveal">You take giant leaps, <b>jump right over the valley</b>, bounce from side to side, and never settle at the bottom.</p>
+    </div>
+    <div class="qa">
+      <p class="q">3. A model scores 99% on its training data but 60% on new data. What's happening, and what would you do?</p>
+      <p class="a reveal"><b>Overfitting:</b> it has memorised. Fixes: <b>more data</b>, a <b>simpler model</b>, or <b>stop training earlier</b>. Not "tune the weights": training already does that, and more nudging makes it memorise even more.</p>
+    </div>
+    <div class="qa">
+      <p class="q">4. Someone says "ChatGPT learns from every conversation as you chat". Using what you learned about training vs inference, is that right?</p>
+      <p class="a reveal"><b>No.</b> Chatting is <b>inference</b>: the model only <i>uses</i> its weights and doesn't change them. Training happened earlier, upfront. (A company may later use conversations to train a <i>new</i> version, but that's a separate training run.)</p>
+    </div>
+    <div class="qa">
+      <p class="q">5. Why must the test set be kept hidden until the very end?</p>
+      <p class="a reveal">It's the <b>only honest score</b>: examples the model has never seen, like a real exam. If you keep checking it and adjusting things, you start tuning to it, and it stops being a fair exam. (The model never trains on it, so it isn't about the model memorising the answers.)</p>
+    </div>
+    <div class="qa">
+      <p class="q">6. In your own words, what do humans decide when building a neural network, and what does training decide?</p>
+      <p class="a reveal"><b>Humans:</b> the structure (layers, neurons), the data and the learning rate. <b>Training:</b> every weight, and so what each neuron ends up detecting.</p>
+    </div>
+    <div class="qa">
+      <p class="q">7. A model gets 98% on practice data but 55% on new data. Is that overfitting or underfitting?</p>
+      <p class="a reveal"><b>Overfitting.</b> Great at practice, bad at new things.</p>
+    </div>
+    <div class="qa">
+      <p class="q">8. A model gets 50% on practice data and 50% on new data. Which one is it, and what's one way to fix it?</p>
+      <p class="a reveal"><b>Underfitting:</b> too simple to learn the pattern. Fixes: a <b>bigger model</b> (more knobs), <b>better inputs</b>, or <b>train longer</b>. Not "tune the weights": like the one-knob Celsius model, more nudging can't add a knob that isn't there.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 23. TAKEAWAY -->
+<section class="scene" data-title="Takeaway">
+  <p class="kicker">If you remember one thing</p>
+  <div class="takeaway">
+    A model learns by <b class="c-llm">guessing</b>, <b class="c-llm">measuring</b> how wrong it was, working out which weights to <b class="c-llm">blame</b>, and <b class="c-llm">nudging</b> them, millions of times.<br>
+    Its knowledge lives in its <b>weights</b>, and the real test is how it does on data it has <b>never seen</b>.
+  </div>
+  <p class="prompt" style="margin-top:28px">Can you explain the four steps of the loop in your own words?
+    <span class="answer reveal">For example: "It makes a guess, measures how wrong it was, works out which weights caused the mistake, and nudges each one a little to do better. Then it repeats, millions of times."</span></p>
+  <p style="margin-top:20px"><a class="btn primary next-link" href="03-transformers-attention.html">Topic 3: Transformers &amp; Attention →</a></p>
+</section>
+
+<script src="../assets/workshop.js"></script>
+<script src="02-how-models-learn.js"></script>
+</body>
+</html>

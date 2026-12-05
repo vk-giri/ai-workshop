@@ -1,0 +1,101 @@
+/* Styles specific to Topic 2. */
+
+.center { text-align: center; }
+.big-table { font-size: 1.05rem; }
+ul.roomy li, ol.roomy li { margin-bottom: 8px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* Title: the four parts */
+.parts {
+  list-style: none; padding: 0; margin: 12px 0 0; counter-reset: part;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+}
+.parts li {
+  counter-increment: part; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 14px 16px;
+}
+.parts li::before {
+  content: "Part " counter(part); display: block; margin-bottom: 4px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+}
+.parts li span { display: block; color: var(--muted); font-size: 0.85rem; }
+
+/* Meters and scores */
+.meter { height: 18px; border-radius: 9px; background: #0a0d18; border: 1px solid var(--line); overflow: hidden; margin: 8px 0 12px; }
+.meter > div { height: 100%; width: 0; transition: width 0.35s, background 0.35s; }
+.score { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.verdict { font-size: 1.05rem; font-weight: 700; margin-top: 12px; padding: 12px 16px; border-radius: 12px; }
+.verdict.ok { background: rgba(74, 222, 128, 0.1); color: var(--good); }
+.verdict.best { background: rgba(251, 191, 36, 0.12); color: var(--llm); }
+.verdict.bad { background: rgba(248, 113, 113, 0.12); color: var(--bad); }
+.score-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; }
+
+/* The loop: laid out as a cycle, 1 → 2 ↓ 3 ← 4 */
+.loop-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.loop-step {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 16px;
+  border: 2px dashed var(--line); border-radius: 14px; transition: border-color 0.2s, background 0.2s;
+}
+.loop-step[data-step="2"] { order: 4; }
+.loop-step[data-step="3"] { order: 3; }
+.loop-step .n {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px;
+  background: var(--panel2); font-weight: 800; font-size: 0.8rem;
+}
+.loop-step b { font-size: 1.1rem; }
+.loop-step .muted { font-size: 0.85rem; }
+.loop-step.active { border-style: solid; border-color: var(--llm); background: rgba(251, 191, 36, 0.08); }
+.loop-step.active .n { background: var(--llm); color: #0b0e1c; }
+.loop-text { min-height: 4.6em; font-size: 1.05rem; }
+
+/* Data split bar */
+.splitbar { display: flex; height: 60px; border-radius: 12px; overflow: hidden; margin: 4px 0 18px; }
+.splitbar .seg {
+  display: grid; place-items: center; text-align: center; line-height: 1.2;
+  font-size: 0.75rem; font-weight: 800; color: #0b0e1c;
+}
+.seg.train { background: var(--ml); }
+.seg.val { background: var(--dl); }
+.seg.test { background: var(--llm); }
+
+/* Neuron calculator */
+.n-row {
+  display: grid; grid-template-columns: 1.3fr 0.9fr auto 1.5fr auto 0.5fr; gap: 10px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.85rem;
+}
+.n-row .n-in, .n-row .n-w { display: flex; align-items: center; gap: 8px; }
+.n-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+.n-row .v { font-family: ui-monospace, Menlo, monospace; min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.n-row .n-prod { font-family: ui-monospace, Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Network diagram */
+#net { width: 100%; max-height: 50vh; display: block; }
+
+/* Canvases */
+#mtn, #cf-plot, #squash, #lc {
+  width: 100%; height: auto; display: block;
+  background: #0a0d18; border: 1px solid var(--line); border-radius: 12px;
+}
+.rate-label { align-self: center; }
+
+/* Restaurant blame */
+.blame-row {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 4px 14px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.blame-row span { display: block; }
+.blame-row .bar { height: 14px; background: #0a0d18; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.blame-row .bar > div { height: 100%; width: 0; background: var(--bad); transition: width 0.8s ease-out; }
+.blame.shown .bar > div { width: var(--w); }
+.blame-row .why { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; font-weight: 700; opacity: 0; transition: opacity 0.4s 0.5s; }
+.blame.shown .why { opacity: 1; }
+
+/* Celsius demo */
+.cf-formula { font-size: 1.6rem; font-weight: 800; color: var(--ml); }
+.cf-log { margin-top: 14px; }
+table.t.cf-log { font-size: 0.72rem; width: 100%; }
+table.t.cf-log td, table.t.cf-log th { padding: 4px 8px; white-space: nowrap; }
+/* keep the chart its full width: the table column shrinks instead of the chart */
+#cf-plot { min-width: 0; }
+section[data-title^="Demo — learning"] .split { grid-template-columns: 1fr 1fr; }
+section[data-title^="Demo — learning"] .split > div { min-width: 0; }
